@@ -1,0 +1,67 @@
+{
+  "kind": "files",
+  "version": 2,
+  "name": "PDF batch",
+  "nodes": [
+    {
+      "type": "src",
+      "id": 0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "unpack",
+      "id": 1,
+      "x": 266,
+      "y": 0,
+      "parent": 0
+    },
+    {
+      "type": "filter",
+      "extensions": "pdf",
+      "contains": "",
+      "id": 2,
+      "x": 532,
+      "y": 0,
+      "parent": 1
+    },
+    {
+      "type": "sort",
+      "order": "Name",
+      "reverse": false,
+      "id": 3,
+      "x": 798,
+      "y": 0,
+      "parent": 2
+    },
+    {
+      "type": "merge",
+      "id": 4,
+      "x": 1064,
+      "y": 0,
+      "parent": 3
+    },
+    {
+      "type": "shrink",
+      "id": 5,
+      "x": 1330,
+      "y": 0,
+      "parent": 4
+    },
+    {
+      "type": "rename",
+      "pattern": "Combined",
+      "id": 6,
+      "x": 1596,
+      "y": 0,
+      "parent": 5
+    },
+    {
+      "type": "archive",
+      "id": 7,
+      "x": 1862,
+      "y": 0,
+      "parent": 6
+    }
+  ]
+}

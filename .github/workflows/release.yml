@@ -1,0 +1,96 @@
+name: Release
+
+# A tag such as v0.2.0 publishes ghcr.io/<owner>/forkframe:0.2.0, :0.2 and, for the newest release, :latest
+# for x86-64 and ARM, and a GitHub release titled and described by releases/0.2.0.md.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the version and the release notes
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+          code=$(sed -n "s/^__version__ = '\(.*\)'/\1/p" src/forkframe/__init__.py)
+          if [ "v$version" != "$GITHUB_REF_NAME" ] || [ "$code" != "$version" ]; then
+            echo "Tag $GITHUB_REF_NAME, pyproject.toml ($version) and __version__ ($code) must agree"; exit 1
+          fi
+          notes="releases/$version.md"
+          head -1 "$notes" | grep -q '^# ' || { echo "$notes must start with a '# Title' line"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "TITLE=$(head -1 "$notes" | sed 's/^# //')" >> "$GITHUB_ENV"
+          tail -n +2 "$notes" > "$RUNNER_TEMP/notes.md"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/forkframe" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          labels: |
+            org.opencontainers.image.title=Forkframe
+            org.opencontainers.image.description=Visual workflows for images, media, PDFs and file batches
+            org.opencontainers.image.licenses=Apache-2.0
+
+      - name: Build for x86-64 to test it
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: forkframe:candidate
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Test the image before publishing
+        run: |
+          docker run -d --name ff -p 8080:8080 forkframe:candidate
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8080/healthz && break; sleep 1; done
+          curl -fs http://127.0.0.1:8080/healthz | grep -q '"edition": *"community"'
+          docker exec ff sh -ec 'ffmpeg -version >/dev/null; tesseract --version >/dev/null; soffice --version >/dev/null'
+          docker rm -f ff
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish for x86-64 and ARM
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      # :latest moves only for the newest release, never for an older patch tagged later.
+      - name: Tag latest
+        run: |
+          latest=$(git tag -l 'v*.*.*' | sed 's/^v//' | grep -v -- - | sort -V | tail -1)
+          if [ "$latest" = "$VERSION" ]; then
+            docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:$VERSION"
+          fi
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"

@@ -1,0 +1,21 @@
+name: forkframe-preview
+services:
+  app:
+    build: .
+    image: forkframe-preview:local
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - preview-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request, shutil, sys; sys.exit(0 if shutil.which('ffmpeg') and shutil.which('ffprobe') and urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).status == 200 else 1)"
+      interval: 3s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+volumes:
+  preview-data:
