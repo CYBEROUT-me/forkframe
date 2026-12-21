@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
 import { arrange, path, rootOf } from '../graph/model';
 import { hasWorkspace } from '../shared/api';
+import { REPORT_URL, openReport } from '../shared/report';
+import { PATHS, SITE, cloudUrl } from '../shared/site';
 import { TopBar } from '../shared/TopBar';
 import { Icon } from '../shared/ui';
 import type { NodeType } from '../graph/types';
@@ -18,7 +20,7 @@ import { openProject, projectChanged, saveOrCreate, syncText } from './project';
 import { deliver, exportProject, stopExport } from './run';
 import {
   add, applyPreset, canExport, chosen, copySelection, deletePicked, edit, followTheme, itemFor, openTemplate, openWorkflow, outputs,
-  pasteSelection, receive, redo, rename, requestFit, selectedNode, serialize, setPicked, showGuide, start, toggleGroup, undo, useEditor,
+  pasteSelection, receive, redo, rename, requestFit, selectedNode, serialize, setPicked, showGuide, start, toggleGroup, undo, useEditor, where,
 } from './store';
 
 export function App() {
@@ -30,7 +32,7 @@ export function App() {
     void openProject().then((error) => { if (error) setFailed(error); else setReady(true); });
   }, []);
   if (failed) {
-    return <div className="unavailable"><p>{failed}</p><a href="/dashboard">Return to dashboard</a></div>;
+    return <div className="unavailable"><p>{failed}</p><a href={cloudUrl('/dashboard')}>Return to dashboard</a></div>;
   }
   return <ReactFlowProvider><Editor ready={ready} /></ReactFlowProvider>;
 }
@@ -49,10 +51,27 @@ function Menu({ id, label, icon, children }: { id: string; label: string; icon: 
   }, [open]);
   return (
     <div className="menuWrap" ref={holder}>
-      <button id={id} className="ghost" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button id={id} className="ghost" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon path={icon} /><span className="label-text">{label}</span><Icon path={ui.chevron} />
       </button>
       {open && <div className="popover" role="menu">{children(() => setOpen(false))}</div>}
+    </div>
+  );
+}
+
+const NARROW = 'forkframe.narrowHint';
+
+/** On a phone: a note, until dismissed, that the editor is made for larger screens. */
+function NarrowHint() {
+  const [shown, setShown] = useState(() => {
+    try { return matchMedia('(max-width: 699px)').matches && !localStorage.getItem(NARROW); } catch { return false; }
+  });
+  if (!shown) return null;
+  const dismiss = () => { setShown(false); try { localStorage.setItem(NARROW, '1'); } catch { /* this page only */ } };
+  return (
+    <div id="narrowHint" role="note">
+      <span>The editor works best on a larger screen. <a href={PATHS.home}>Quick actions</a> suit phones.</span>
+      <button className="icon" aria-label="Dismiss" onClick={dismiss}><Icon path={ui.close} /></button>
     </div>
   );
 }
@@ -120,6 +139,8 @@ function Editor({ ready }: { ready: boolean }) {
       { id: 'guide', title: 'Open the guide', icon: ui.help, words: 'help tour steps', run: () => showGuide(0) },
       { id: 'api', title: 'Run via API…', icon: ui.code, words: 'curl command script', run: () => { if (outputs().length) setDialog('api'); } },
       { id: 'keys', title: 'Keyboard shortcuts', note: '?', icon: ui.keys, words: 'keys help', run: () => setDialog('keys') },
+      ...(SITE ? [{ id: 'feedback', title: 'Send feedback or report a problem', icon: ui.help, words: 'bug idea suggest contact support mac',
+        run: () => void window.open('/feedback', '_blank') }] : []),
     ];
     // The handlers read the store when they run, so the list is made once.
     return [...own.map((c) => ({ ...c, section: 'Commands' as const })), ...catalogCommands((t: NodeType) => add(t), openTemplate)];
@@ -208,6 +229,8 @@ function Editor({ ready }: { ready: boolean }) {
 
   const outs = outputs().length;
   const first = itemFor(g.nodes[0]);
+  /** A failed export, while the status bar still shows it. */
+  const failure = s.failure && s.failure === s.status && !s.locked ? s.failure : '';
   const pick = (handle: (files: File[]) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = [...(e.target.files ?? [])];
     e.target.value = '';
@@ -217,6 +240,7 @@ function Editor({ ready }: { ready: boolean }) {
   return (
     <div className={'app' + (over ? ' over' : '')} inert={!ready} data-busy={busy || undefined}>
       <TopBar current="editor" loading={!ready || s.locked} />
+      <NarrowHint />
       <header className="toolbar" inert={busy}>
         <button id="toggle" className="icon" aria-label="Toggle node library" aria-pressed={s.libraryOpen} title="Node library" onClick={toggleLibrary}>
           <Icon path={ui.sidebar} />
@@ -271,9 +295,11 @@ function Editor({ ready }: { ready: boolean }) {
       </main>
       <footer>
         <span id="status" role="status">{s.status}</span>
+        {SITE && failure && <a id="report" href={REPORT_URL} onClick={(e) => openReport(e, failure)}>Report this</a>}
         <span className="spacer" />
+        {SITE && <a id="feedbackLink" href="/feedback" target="_blank" rel="noopener">Feedback</a>}
         <button className="ghost" id="keysHint" style={{ padding: '0 6px', font: 'inherit' }} onClick={() => setDialog('keys')}>Shortcuts <kbd>?</kbd></button>
-        <span id="local">{first?.file ? 'Server processing' : 'Sample · Server processing'}</span>
+        <span id="local">{(first?.file ? '' : 'Sample · ') + 'Processed ' + where()}</span>
       </footer>
       <input id="files" ref={filesInput} type="file" multiple hidden onChange={pick((f) => void receive(f))} />
       <input id="directory" ref={folderInput} type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={pick((f) => void receive(f))} />

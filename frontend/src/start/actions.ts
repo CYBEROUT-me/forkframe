@@ -3,6 +3,7 @@
  * same server engine as the editor, so "Open in editor" continues from it.
  */
 import { documentIcon, faceStyles, icons, languages, mediaOf } from '../graph/catalog';
+import { SITE } from '../shared/site';
 import { chain } from '../graph/model';
 import type { Graph, GraphNode, Media, NodeType } from '../graph/types';
 import { formatOf } from './format';
@@ -51,7 +52,9 @@ export interface Action {
   graph: (v: Values, types: Media[]) => Graph;
 }
 
-const imageFormats: [string, string][] = [['webp', 'WebP'], ['jpeg', 'JPEG'], ['png', 'PNG'], ['avif', 'AVIF'], ['gif', 'GIF']];
+const imageFormats: [string, string][] = ([['webp', 'WebP'], ['jpeg', 'JPEG'], ['png', 'PNG'], ['avif', 'AVIF'], ['gif', 'GIF']] as [string, string][])
+  // The site's browsers cannot write AVIF yet.
+  .filter(([v]) => !SITE || v !== 'avif');
 const fmt = (initial = 'webp'): Field => ({ key: 'fmt', label: 'Format', kind: 'select', options: imageFormats, initial });
 const quality: Field = { key: 'q', label: 'Quality %', kind: 'range', min: 1, max: 100, initial: 85 };
 const seconds = (key: string, label: string, initial = 0): Field => ({ key, label, kind: 'number', min: 0, max: 86400, step: 0.1, initial });

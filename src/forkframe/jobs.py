@@ -51,6 +51,11 @@ class Job:
     code: int = 0
     result: dict | None = None
     cancel: bool = False
+    # Limits a hosted service may set per job: minutes (0: FORKFRAME_JOB_MINUTES), the message when
+    # they run out, and a priority (higher starts first; equal priorities keep their order).
+    minutes: float = 0
+    note: str = ''
+    priority: int = 0
     ended: threading.Event = field(default_factory=threading.Event)
 
     def public(self, position=None):
@@ -92,6 +97,14 @@ def _child(folder, graph, sources, single, conn, memory_mb):
         os.setpgrp()
         if memory_mb:
             limit_memory(memory_mb)
+    # Tools on files from anyone: no secrets, no data folder, no other jobs (sandbox.py).
+    from . import sandbox
+    sandbox.scrub_env()
+    scratch = Path(folder) / 'tmp'
+    scratch.mkdir(exist_ok=True)
+    os.environ['TMPDIR'] = os.environ['TMP'] = os.environ['TEMP'] = str(scratch)
+    tempfile.tempdir = None
+    sandbox.confine(folder, [config.DB.parent, Path(folder).parent])
     from . import engine
     from .graph import Invalid
     try:
@@ -144,11 +157,12 @@ class Queue:
 
     # ---------- Submitting ----------
 
-    def submit(self, folder, graph, sources, single=False, by='browser', actor='', ip='', label=''):
+    def submit(self, folder, graph, sources, single=False, by='browser', actor='', ip='', label='', minutes=0, note='', priority=0):
         with self.lock:
             if sum(j.status in ACTIVE for j in self.jobs.values()) >= self.size + self.workers:
                 raise Busy()
-            job = Job(secrets.token_urlsafe(16), Path(folder), graph, sources, single, by, actor, ip, label)
+            job = Job(secrets.token_urlsafe(16), Path(folder), graph, sources, single, by, actor, ip, label,
+                      minutes=minutes, note=note, priority=priority)
             self.jobs[job.id] = job
             self.waiting.append(job)
             self.start()
@@ -162,7 +176,14 @@ class Queue:
     def position(self, job):
         """1 for the next job to start, None once it runs."""
         with self.lock:
-            return self.waiting.index(job) + 1 if job in self.waiting else None
+            if job not in self.waiting:
+                return None
+            return sorted(self.waiting, key=lambda j: -j.priority).index(job) + 1
+
+    def active(self, by):
+        """How many jobs of this caller wait or run."""
+        with self.lock:
+            return sum(j.by == by and j.status in ACTIVE for j in self.jobs.values())
 
     def cancel(self, job):
         """Stop a job and delete its files. A finished job is just deleted."""
@@ -207,7 +228,8 @@ class Queue:
                     self.lock.wait()
                 if self.stopping:
                     return
-                job = self.waiting.popleft()
+                job = max(self.waiting, key=lambda j: j.priority)  # the first of the highest priority
+                self.waiting.remove(job)
                 job.status, job.started = 'running', time.time()
             self.execute(job)
 
@@ -219,7 +241,7 @@ class Queue:
                               args=(str(job.folder), job.graph, sources, job.single, send, config.JOB_MEMORY_MB))
         process.start()
         send.close()
-        deadline = job.started + config.JOB_MINUTES * 60
+        deadline = job.started + self.limit(job) * 60
         outcome = None
         try:
             while outcome is None:
@@ -244,6 +266,11 @@ class Queue:
         self.finish(job, outcome)
 
     @staticmethod
+    def limit(job):
+        """Minutes this job may run."""
+        return min(job.minutes, config.JOB_MINUTES) if job.minutes else config.JOB_MINUTES
+
+    @staticmethod
     def kill(process):
         try:
             if os.name != 'nt':
@@ -266,8 +293,9 @@ class Queue:
         elif outcome:
             job.code, job.error, job.node = outcome[1]['code'], outcome[1]['error'], outcome[1].get('node')
             status = 'failed'
-        elif time.time() > job.started + config.JOB_MINUTES * 60:
-            job.code, job.error = 504, f'The job ran longer than {config.JOB_MINUTES:g} minutes and was stopped.'
+        elif time.time() > job.started + self.limit(job) * 60:
+            job.code = 504
+            job.error = job.note or f'The job ran longer than {self.limit(job):g} minutes and was stopped.'
             status = 'failed'
         else:
             job.code, job.error = 500, 'The job stopped unexpectedly. The files may be damaged or too large.'

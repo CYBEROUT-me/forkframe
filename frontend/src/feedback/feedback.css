@@ -1,0 +1,108 @@
+/*
+ * The feedback page (site/feedback.html). Colors come from shared/base.css only, so light and dark
+ * both work. The words on the left, the form in a raised card on the right; one column on phones.
+ */
+body { font-size: 14.5px; line-height: 1.55; }
+#feedback, body > #root > footer { width: min(1080px, 92%); margin: 0 auto; }
+#feedback { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; padding: 64px 0 80px; }
+#feedback h1, #feedback h2, #feedback p { margin: 0; }
+#feedback a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+#feedback a:hover { text-decoration-color: var(--accent); }
+
+/* ---------- The words ---------- */
+.fb-intro { position: sticky; top: 32px; display: grid; gap: 18px; }
+.fb-eyebrow { font: 500 11px var(--mono); letter-spacing: .9px; text-transform: uppercase; color: var(--accent) !important; }
+.fb-intro h1 { font: 400 clamp(32px, 3.6vw, 44px)/1.08 var(--serif); letter-spacing: -.02em; color: var(--text); }
+.fb-intro h1 em { font-style: italic; color: var(--muted); }
+.fb-lead { font-size: 15.5px; line-height: 1.6; max-width: 40ch; }
+.fb-ways { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
+.fb-ways li { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.fb-ways li:last-child { border-bottom: 1px solid var(--line-soft); }
+.fb-ways b { font-weight: 600; font-size: 14px; }
+.fb-ways span { color: var(--muted); font-size: 13.5px; }
+.fb-mail { font-size: 13.5px; }
+
+/* ---------- The card ---------- */
+.fb-card { display: grid; gap: 22px; padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); box-shadow: var(--shadow);
+  animation: ff-rise .24s cubic-bezier(.2, .7, .3, 1) both; }
+.fb-card fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.fb-card legend, .fb-field > label { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text); }
+.fb-field { display: grid; position: relative; }
+.fb-optional { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 4px; }
+
+/* Topic: four choices in one track, the chosen one raised. Real radio buttons, so arrows move between them. */
+.fb-segments { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--sunken); }
+.fb-segment { position: relative; display: grid; }
+.fb-segment input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.fb-segment span { padding: 8px 6px; border-radius: 9px; text-align: center; font-weight: 500; font-size: 13.5px; color: var(--muted); white-space: nowrap;
+  transition: background-color var(--t), color var(--t), box-shadow var(--t); pointer-events: none; }
+.fb-segment:hover span { color: var(--text); }
+.fb-segment input:checked + span { background: var(--raised); color: var(--text); box-shadow: 0 1px 2px #2a241818, 0 0 0 1px var(--line); }
+.fb-segment input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.fb-hint { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; color: var(--text) !important;
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent); animation: ff-rise .2s ease-out both; }
+.fb-hint svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; margin-top: 1px; }
+
+#feedback textarea, #feedback input[type=email], #feedback input[name=email] { width: 100%; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--surface);
+  font: 14.5px/1.55 var(--sans); color: var(--text); }
+#feedback textarea { min-height: 168px; resize: vertical; }
+#feedback textarea:focus-visible, #feedback input[name=email]:focus-visible { background: var(--raised); }
+#feedback textarea::placeholder, #feedback input::placeholder { color: var(--faint); }
+#feedback [aria-invalid=true] { border-color: var(--bad); }
+.fb-count { justify-self: end; margin-top: 6px; font: 11.5px var(--mono); color: var(--faint); }
+.fb-count.warn { color: var(--warn); }
+
+.fb-details { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.fb-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 500; }
+.fb-check input { width: 16px; height: 16px; margin: 3px 0 0; padding: 0; flex: none; }
+.fb-check small { display: block; font-weight: 400; font-size: 12.5px; }
+.fb-details details { margin-left: 26px; }
+.fb-details summary { cursor: pointer; font-size: 13px; color: var(--muted); width: max-content; max-width: 100%; }
+.fb-details summary:hover { color: var(--text); }
+.fb-details pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--sunken); font: 12px/1.6 var(--mono); color: var(--text);
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.fb-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.fb-note { color: var(--bad) !important; font-size: 13.5px; margin-top: -8px !important; }
+.fb-failed { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; font-size: 13.5px; color: var(--text);
+  background: color-mix(in srgb, var(--warn) 10%, var(--raised)); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
+
+.fb-failed p { color: var(--text); }
+.fb-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+#feedback .fb-fallback a.button { padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 13.5px; text-decoration: none; background: var(--raised); }
+#feedback .fb-fallback a.button:hover { border-color: var(--faint); }
+.fb-fallback small { flex: 1 1 220px; }
+.fb-actions { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.fb-actions small { font-size: 12.5px; }
+#feedback .fb-actions .primary, #feedback .fb-actions button { padding: 11px 20px; border-radius: 10px; font: 600 14.5px var(--sans); }
+#feedback a.button.primary { background: var(--ink); border-color: var(--ink); color: var(--ink-text); text-decoration: none; }
+#feedback a.button.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--accent)); }
+#feedback .fb-actions button:not(.primary) { font-weight: 500; }
+
+/* ---------- Sent ---------- */
+.fb-thanks { justify-items: start; gap: 14px; padding: 36px 32px; }
+.fb-tick { width: 48px; height: 48px; padding: 11px; border-radius: 50%; fill: none; stroke: var(--good); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  background: color-mix(in srgb, var(--good) 14%, transparent); stroke-dasharray: 24; animation: fb-tick .35s .1s ease-out both; }
+@keyframes fb-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.fb-thanks h2 { font: 400 30px/1.15 var(--serif); letter-spacing: -.01em; outline: none; }
+.fb-thanks p { max-width: 52ch; }
+.fb-thanks .fb-actions { margin-top: 8px; }
+
+body > #root > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; border-top: 1px solid var(--line); padding: 22px 0 38px; font-size: 13px; color: var(--muted); }
+body > #root > footer a { color: var(--muted); text-decoration: none; }
+body > #root > footer a:hover { color: var(--text); }
+
+@media (max-width: 860px) {
+  #feedback { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 32px 0 56px; }
+  .fb-intro { position: static; gap: 14px; }
+  .fb-ways { display: none; }
+}
+@media (max-width: 480px) {
+  .fb-card { padding: 20px 18px; gap: 20px; border-radius: 14px; }
+  .fb-segment span { font-size: 13px; padding: 8px 2px; }
+  .fb-thanks { padding: 28px 20px; }
+  .fb-actions .primary, .fb-actions button { flex: 1 1 auto; }
+  body > #root > footer > span:first-child { width: 100%; }
+  body > #root > footer > .spacer { display: none; }
+}

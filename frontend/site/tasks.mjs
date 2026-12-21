@@ -1,0 +1,411 @@
+/**
+ * The task pages of forkframe.app: one page per thing people search for, such as "merge PDF" or
+ * "resize images". Each is the home page's tool with its action chosen, a heading of its own and
+ * static text (steps, questions, related tasks) that search engines read. site/finish.mjs builds
+ * them into dist-site/<slug>.html, the /tools index and the sitemap.
+ *
+ * Keep every claim true of what the action does: `action` is an id from src/start/actions.ts and
+ * `values` its settings. Tasks with `cloud` run on Forkframe Cloud and need a free account.
+ */
+
+/** @typedef {{ slug: string, action: string, values?: Record<string, string | number>, group: string, cloud?: boolean,
+ *   title: string, description: string, h1: string, lead: string, drop: string,
+ *   steps: string[], faq: [string, string][], related: string[] }} Task */
+
+/** Groups in the order the /tools page lists them. */
+export const groups = ['PDF', 'Images', 'Files', 'Video and audio', 'Documents'];
+
+/** @type {Task[]} */
+export const tasks = [
+  // ---------- PDF, in the browser ----------
+  {
+    slug: 'compress-pdf', action: 'shrink', group: 'PDF',
+    title: 'Compress PDF without losing quality, free and private',
+    description: 'Make PDF files smaller in your browser. Forkframe recompresses page content without touching images, so nothing gets blurry. Free, no upload, no account.',
+    h1: 'Compress PDF files', lead: 'Make PDFs smaller without losing quality. The files are compressed in your browser and never uploaded.',
+    drop: 'Drop PDF files here',
+    steps: ['Drop one or more PDF files on the page, or click to choose them.', 'Compress PDF is already selected. Click Run.', 'Download the smaller PDF, or a ZIP when you compressed several.'],
+    faq: [
+      ['How much smaller will my PDF get?', 'It depends on the file. Forkframe recompresses the text and drawing streams of every page, which helps most with PDFs exported from office and design tools. Photos and scans inside the PDF are left as they are, so a scanned PDF shrinks little.'],
+      ['Does compressing reduce quality?', 'No. The compression is lossless: text, vector graphics and images look exactly the same.'],
+      ['Can I compress many PDFs at once?', 'Yes. Drop up to 500 files and they are all compressed in one run.'],
+    ],
+    related: ['merge-pdf', 'split-pdf', 'pdf-to-jpg', 'delete-pdf-pages'],
+  },
+  {
+    slug: 'merge-pdf', action: 'merge', group: 'PDF',
+    title: 'Merge PDF files online, free and private',
+    description: 'Combine several PDF files into one in your browser. Drag to set the order, then merge. Free, no upload, no account, no watermark.',
+    h1: 'Merge PDF files', lead: 'Combine PDFs into one document in the order you choose. Your files stay on your device.',
+    drop: 'Drop the PDF files to merge',
+    steps: ['Drop two or more PDF files, or a folder of them.', 'Drag the files into the order you want, or sort them by name.', 'Click Run and download merged.pdf.'],
+    faq: [
+      ['How do I change the order of the PDFs?', 'Drag the files in the list, or use Sort to order them by name, date or size. The pages are combined in the order shown.'],
+      ['Can I merge only some pages?', 'Merge the files first, then continue from the result with "Pick, reorder or rotate pages" to keep only the pages you need.'],
+      ['How many PDFs can I merge?', 'Up to 500 files and 500 pages in one document.'],
+    ],
+    related: ['split-pdf', 'jpg-to-pdf', 'reorder-pdf-pages', 'compress-pdf'],
+  },
+  {
+    slug: 'split-pdf', action: 'split', group: 'PDF',
+    title: 'Split PDF into pages, free and private',
+    description: 'Split a PDF into one file per page in your browser. Numbered files in a ZIP, ready to download. Free, no upload, no account.',
+    h1: 'Split a PDF into pages', lead: 'Save every page of a PDF as its own numbered document. Nothing is uploaded.',
+    drop: 'Drop PDF files to split',
+    steps: ['Drop a PDF file, or several.', 'Split pages is already selected. Click Run.', 'Download a ZIP with one PDF per page, numbered 001, 002 and on.'],
+    faq: [
+      ['How are the pages named?', 'Each page keeps the name of its document with a three-digit number: report-001.pdf, report-002.pdf and so on.'],
+      ['Can I extract a range of pages instead?', 'Yes. Use "Delete or extract PDF pages" and write a range such as 2-5 to keep only those pages in one PDF.'],
+    ],
+    related: ['delete-pdf-pages', 'merge-pdf', 'pdf-to-jpg', 'compress-pdf'],
+  },
+  {
+    slug: 'pdf-to-jpg', action: 'pdf-images', values: { fmt: 'jpeg' }, group: 'PDF',
+    title: 'PDF to JPG converter, free and private',
+    description: 'Convert PDF pages to JPG images in your browser, at screen, document or print resolution. Pick the pages you need. Free, no upload.',
+    h1: 'Convert PDF to JPG', lead: 'Turn every page, or the pages you pick, into JPG images. The conversion runs in your browser.',
+    drop: 'Drop PDF files to convert',
+    steps: ['Drop one or more PDF files.', 'Choose the resolution: 72 DPI for screens, 150 for documents, 300 for print. Leave Pages blank for all, or write 1, 3-5.', 'Click Run and download the images.'],
+    faq: [
+      ['Which resolution should I choose?', '150 DPI is right for reading and sharing. Choose 300 DPI when the images will be printed or zoomed, and 72 DPI for small previews.'],
+      ['Can I convert only some pages?', 'Yes. Write page numbers and ranges in Pages, such as 1, 3-5. Click pages in the preview to pick them.'],
+      ['Can I get PNG or WebP instead?', 'Yes. Change Format to PNG or WebP, or open the PDF to PNG page.'],
+    ],
+    related: ['pdf-to-png', 'jpg-to-pdf', 'split-pdf', 'compress-images'],
+  },
+  {
+    slug: 'pdf-to-png', action: 'pdf-images', values: { fmt: 'png' }, group: 'PDF',
+    title: 'PDF to PNG converter, free and private',
+    description: 'Convert PDF pages to sharp PNG images in your browser, up to 300 DPI. Choose all pages or a few. Free, no upload, no account.',
+    h1: 'Convert PDF to PNG', lead: 'Lossless PNG images of your PDF pages, made in your browser.',
+    drop: 'Drop PDF files to convert',
+    steps: ['Drop one or more PDF files.', 'PNG is selected. Choose a resolution and, if you like, the pages to convert.', 'Click Run and download the PNG files.'],
+    faq: [
+      ['PNG or JPG?', 'PNG keeps text and line art perfectly sharp and is best for diagrams and screenshots. JPG files are smaller and suit photos.'],
+      ['How big will the images be?', 'At 150 DPI an A4 or Letter page is about 1240 × 1754 pixels; at 300 DPI, twice that in each direction.'],
+    ],
+    related: ['pdf-to-jpg', 'jpg-to-pdf', 'compress-images', 'split-pdf'],
+  },
+  {
+    slug: 'jpg-to-pdf', action: 'to-pdf', group: 'PDF',
+    title: 'JPG to PDF: combine images into one PDF, free',
+    description: 'Turn JPG, PNG and WebP images into one PDF in your browser, one page per image, in the order you choose. Free, no upload, no watermark.',
+    h1: 'Convert images to PDF', lead: 'Put JPG, PNG or WebP images into one PDF, one page per image. Nothing leaves your device.',
+    drop: 'Drop the images for your PDF',
+    steps: ['Drop the images, or a folder of them.', 'Drag them into the order the pages should have, or sort by name.', 'Click Run and download the PDF.'],
+    faq: [
+      ['Which image formats work?', 'JPG, PNG, WebP and GIF images. Each one becomes a page of its own size.'],
+      ['Can I scan documents with my phone and make a PDF?', 'Yes. Take the photos, drop them here in page order and run. To make the text searchable, use Make scans searchable with a free Cloud account.'],
+    ],
+    related: ['merge-pdf', 'pdf-to-jpg', 'resize-images', 'ocr-pdf'],
+  },
+  {
+    slug: 'rotate-pdf', action: 'pages', values: { rotate: '90' }, group: 'PDF',
+    title: 'Rotate PDF pages and save, free and private',
+    description: 'Rotate the pages of a PDF by 90 or 180 degrees in your browser and save the result. Free, no upload, no account.',
+    h1: 'Rotate PDF pages', lead: 'Turn PDF pages the right way up and save the document. It runs in your browser.',
+    drop: 'Drop PDF files to rotate',
+    steps: ['Drop a PDF file.', 'Choose how to turn the pages: 90° clockwise, 180° or 90° counter-clockwise.', 'Click Run and download the rotated PDF.'],
+    faq: [
+      ['Is the rotation saved in the file?', 'Yes. The pages are turned in the PDF itself, so they open the right way in every viewer.'],
+      ['Can I rotate only some pages?', 'The rotation applies to the pages you keep. Write their numbers in Pages, then merge the result with the rest if needed.'],
+    ],
+    related: ['reorder-pdf-pages', 'delete-pdf-pages', 'merge-pdf', 'rotate-images'],
+  },
+  {
+    slug: 'delete-pdf-pages', action: 'pages', group: 'PDF',
+    title: 'Delete or extract PDF pages, free and private',
+    description: 'Remove pages from a PDF or extract the ones you need, in your browser. Write 2-5 or click pages to keep them. Free, no upload.',
+    h1: 'Delete or extract PDF pages', lead: 'Keep only the pages you need and save them as a new PDF, without uploading anything.',
+    drop: 'Drop a PDF file',
+    steps: ['Drop a PDF file.', 'Click the pages to keep, or write them in Pages: 1-3 keeps a range, 1, 4, 7 keeps single pages.', 'Click Run and download the new PDF.'],
+    faq: [
+      ['How do I delete a page?', 'List the pages to keep and leave out the one to delete. For a 10-page file, 1-4, 6-10 deletes page 5.'],
+      ['Does the original file change?', 'No. You get a new PDF; the file on your computer stays as it was.'],
+    ],
+    related: ['split-pdf', 'reorder-pdf-pages', 'merge-pdf', 'compress-pdf'],
+  },
+  {
+    slug: 'reorder-pdf-pages', action: 'pages', group: 'PDF',
+    title: 'Reorder PDF pages online, free and private',
+    description: 'Rearrange the pages of a PDF in your browser: write the new order or reverse it, then save. Free, no upload, no account.',
+    h1: 'Reorder PDF pages', lead: 'Put the pages of a PDF in a new order and save it. Your file stays on your device.',
+    drop: 'Drop a PDF file',
+    steps: ['Drop a PDF file.', 'Write the new order in Pages, for example 3, 1, 2, or 10-1 to reverse a 10-page file. Clicking pages in the preview adds them in order.', 'Click Run and download the PDF.'],
+    faq: [
+      ['Can I repeat a page?', 'Yes. List it twice, such as 1, 2, 2, 3.'],
+      ['Can I combine pages from several PDFs?', 'Merge the PDFs first, then reorder the pages of the result.'],
+    ],
+    related: ['delete-pdf-pages', 'rotate-pdf', 'merge-pdf', 'split-pdf'],
+  },
+  // ---------- Images, in the browser ----------
+  {
+    slug: 'resize-images', action: 'resize', group: 'Images',
+    title: 'Resize images in bulk, free and private',
+    description: 'Resize many photos at once in your browser: fit inside a box or crop to fill it, and save as JPG, PNG or WebP. Free, no upload, no account.',
+    h1: 'Resize images in bulk', lead: 'Resize hundreds of photos at once, with a live preview. Nothing is uploaded.',
+    drop: 'Drop images or a folder',
+    steps: ['Drop images, or a whole folder.', 'Set the width and height, and choose Fit inside to keep the whole image or Fill · crop to fill the size exactly.', 'Pick the format and quality, click Run, and download a ZIP.'],
+    faq: [
+      ['Will my images be stretched?', 'No. Fit inside keeps the proportions within the box; Fill · crop fills the box and crops the edges.'],
+      ['Can I resize for Instagram or other social networks?', 'Yes. Use 1080 × 1080 with Fill · crop for square posts, 1080 × 1350 for portrait, or 1080 × 1920 for stories.'],
+      ['How many images can I resize?', 'Up to 500 files and 512 MiB at once.'],
+    ],
+    related: ['compress-images', 'convert-to-webp', 'jpg-to-pdf', 'watermark-images'],
+  },
+  {
+    slug: 'compress-images', action: 'compress', group: 'Images',
+    title: 'Compress images in bulk, free and private',
+    description: 'Make photos and PNGs much smaller in your browser by saving them as WebP, with a quality slider and live preview. Free, no upload.',
+    h1: 'Compress images', lead: 'Shrink photos and graphics for the web with a quality slider and a live preview. The work happens in your browser.',
+    drop: 'Drop images to compress',
+    steps: ['Drop images or a folder.', 'Set the quality: 75% is a good balance, lower makes smaller files.', 'Click Run and download the compressed WebP images.'],
+    faq: [
+      ['Why WebP?', 'WebP files are usually 25–35% smaller than JPG at the same quality, and every current browser shows them.'],
+      ['Can I keep JPG?', 'Yes. Use Convert images or Resize and choose JPEG with a lower quality.'],
+    ],
+    related: ['resize-images', 'convert-to-webp', 'webp-to-jpg', 'remove-exif'],
+  },
+  {
+    slug: 'convert-to-webp', action: 'convert-image', values: { fmt: 'webp' }, group: 'Images',
+    title: 'Convert JPG and PNG to WebP in bulk, free',
+    description: 'Convert JPG, PNG and GIF images to WebP in your browser, with a quality setting. Many files at once. Free, no upload, no account.',
+    h1: 'Convert images to WebP', lead: 'Turn JPG and PNG images into lighter WebP files, as many as you need, in your browser.',
+    drop: 'Drop images to convert',
+    steps: ['Drop images or a folder.', 'WebP is selected. Adjust the quality if you like.', 'Click Run and download the WebP files.'],
+    faq: [
+      ['Do transparent PNGs stay transparent?', 'Yes. WebP keeps transparency.'],
+      ['Can I convert WebP back to JPG?', 'Yes, on the WebP to JPG page.'],
+    ],
+    related: ['webp-to-jpg', 'compress-images', 'png-to-jpg', 'resize-images'],
+  },
+  {
+    slug: 'webp-to-jpg', action: 'convert-image', values: { fmt: 'jpeg' }, group: 'Images',
+    title: 'Convert WebP to JPG in bulk, free and private',
+    description: 'Convert WebP images to JPG in your browser so they open everywhere. Many files at once. Free, no upload, no account.',
+    h1: 'Convert WebP to JPG', lead: 'Turn WebP images into JPG files that open in every app. Nothing is uploaded.',
+    drop: 'Drop WebP images',
+    steps: ['Drop WebP images or a folder.', 'JPEG is selected. Adjust the quality if you like.', 'Click Run and download the JPG files.'],
+    faq: [
+      ['What happens to transparency?', 'JPG has no transparency, so transparent areas become white. Choose PNG to keep them.'],
+    ],
+    related: ['png-to-jpg', 'convert-to-webp', 'jpg-to-png', 'compress-images'],
+  },
+  {
+    slug: 'png-to-jpg', action: 'convert-image', values: { fmt: 'jpeg' }, group: 'Images',
+    title: 'Convert PNG to JPG in bulk, free and private',
+    description: 'Convert PNG images to smaller JPG files in your browser, with a quality setting. Many files at once. Free, no upload.',
+    h1: 'Convert PNG to JPG', lead: 'Make PNG screenshots and photos into smaller JPG files, right in your browser.',
+    drop: 'Drop PNG images',
+    steps: ['Drop PNG images or a folder.', 'JPEG is selected. Set the quality: 85% looks the same as the original for photos.', 'Click Run and download the JPG files.'],
+    faq: [
+      ['Will the files be smaller?', 'For photos, usually much smaller. Screenshots with flat colors and text often stay sharper and small as PNG or WebP.'],
+    ],
+    related: ['jpg-to-png', 'webp-to-jpg', 'compress-images', 'resize-images'],
+  },
+  {
+    slug: 'jpg-to-png', action: 'convert-image', values: { fmt: 'png' }, group: 'Images',
+    title: 'Convert JPG to PNG in bulk, free and private',
+    description: 'Convert JPG images to PNG in your browser, many at once. Free, no upload, no account, no watermark.',
+    h1: 'Convert JPG to PNG', lead: 'Save JPG images as PNG files, in bulk, without uploading them.',
+    drop: 'Drop JPG images',
+    steps: ['Drop JPG images or a folder.', 'PNG is selected.', 'Click Run and download the PNG files.'],
+    faq: [
+      ['Does converting to PNG improve quality?', 'No. PNG keeps the image exactly as it is from now on, but it cannot restore detail a JPG has already lost.'],
+    ],
+    related: ['png-to-jpg', 'convert-to-webp', 'resize-images', 'pdf-to-png'],
+  },
+  {
+    slug: 'remove-exif', action: 'privacy', group: 'Images',
+    title: 'Remove EXIF and GPS data from photos, free',
+    description: 'Strip GPS location, camera details and other metadata from JPG, PNG, WebP and PDF files in your browser before sharing. Free, no upload.',
+    h1: 'Remove photo metadata', lead: 'Strip GPS location, camera and author details before you share. Photos keep every pixel, and nothing is uploaded.',
+    drop: 'Drop photos or PDFs',
+    steps: ['Drop photos, PDFs or a folder.', 'Remove metadata is selected. Click Run.', 'Download clean copies with the same names.'],
+    faq: [
+      ['What is removed?', 'EXIF, XMP and IPTC data: GPS coordinates, camera and lens, dates, editing software, author and comments. For PDFs, the title, author and other document properties.'],
+      ['Does it change the photo?', 'No. The image data is copied as it is, so quality and size stay the same apart from the removed metadata.'],
+      ['Which files work in the browser?', 'JPG, PNG, WebP and PDF. Word and Excel files run in Forkframe Cloud with a free account.'],
+    ],
+    related: ['watermark-images', 'blur-faces', 'compress-images', 'redact-pdf'],
+  },
+  {
+    slug: 'watermark-images', action: 'watermark', group: 'Images',
+    title: 'Add a watermark to photos in bulk, free',
+    description: 'Add a text watermark to many images at once in your browser: in a corner, centered or tiled. Free, no upload, no account.',
+    h1: 'Watermark images', lead: 'Put your name or brand on every photo at once, in a corner or tiled across. It runs in your browser.',
+    drop: 'Drop images to watermark',
+    steps: ['Drop images or a folder.', 'Write the watermark text and choose where it goes.', 'Click Run and download the watermarked images in their original format.'],
+    faq: [
+      ['Can I tile the watermark?', 'Yes. Choose Tiled to repeat it across the whole image, which is harder to crop out.'],
+    ],
+    related: ['resize-images', 'remove-exif', 'compress-images', 'batch-rename'],
+  },
+  {
+    slug: 'rotate-images', action: 'rotate', group: 'Images',
+    title: 'Rotate images in bulk, free and private',
+    description: 'Rotate many photos 90° at once in your browser and keep their format. Free, no upload, no account.',
+    h1: 'Rotate images', lead: 'Turn a batch of photos 90° clockwise in one go, without uploading them.',
+    drop: 'Drop images to rotate',
+    steps: ['Drop images or a folder.', 'Rotate 90° is selected. Click Run, and run again from the result for 180°.', 'Download the rotated images.'],
+    faq: [
+      ['How do I rotate 180 or 270 degrees?', 'Run the action again on the result: each run turns the images another 90° clockwise.'],
+    ],
+    related: ['rotate-pdf', 'resize-images', 'black-and-white', 'convert-to-webp'],
+  },
+  {
+    slug: 'black-and-white', action: 'grayscale', group: 'Images',
+    title: 'Convert photos to black and white in bulk, free',
+    description: 'Turn color photos into black and white in your browser, many at once, keeping their format. Free, no upload.',
+    h1: 'Make photos black and white', lead: 'Convert a batch of color images to grayscale, in your browser.',
+    drop: 'Drop images',
+    steps: ['Drop images or a folder.', 'Black and white is selected. Click Run.', 'Download the grayscale images.'],
+    faq: [
+      ['Is the format kept?', 'Yes. JPG stays JPG, PNG stays PNG.'],
+    ],
+    related: ['resize-images', 'rotate-images', 'watermark-images', 'compress-images'],
+  },
+  // ---------- Files, in the browser ----------
+  {
+    slug: 'batch-rename', action: 'rename', group: 'Files',
+    title: 'Batch rename files online, free and private',
+    description: 'Rename many files at once in your browser with a pattern: add numbers 001, 002 and keep or replace the old name. Free, no upload.',
+    h1: 'Batch rename files', lead: 'Number and rename a whole set of files with one pattern. Nothing is uploaded.',
+    drop: 'Drop the files to rename',
+    steps: ['Drop the files or a folder.', 'Put them in order: drag them, or sort by name, date or size.', 'Write a pattern such as photo-{n} or {n}-{name}, click Run and download a ZIP.'],
+    faq: [
+      ['What can a pattern contain?', '{n} becomes 001, 002 and so on in the order shown, and {name} the old name without its extension. The extension is kept.'],
+      ['Can I rename photos by date?', 'Sort the files by date first, then rename them with {n}.'],
+    ],
+    related: ['zip-files', 'unzip-files', 'resize-images', 'merge-pdf'],
+  },
+  {
+    slug: 'zip-files', action: 'zip', group: 'Files',
+    title: 'Create a ZIP file online, free and private',
+    description: 'Put many files or a folder into one ZIP archive in your browser. Free, no upload, no account.',
+    h1: 'Make a ZIP file', lead: 'Put files into one ZIP archive to share or store them, without uploading.',
+    drop: 'Drop the files to zip',
+    steps: ['Drop files or a folder.', 'Put in a ZIP is selected. Click Run.', 'Download the ZIP.'],
+    faq: [
+      ['Does this work for any file type?', 'Yes. Any files work, up to 500 files and 512 MiB at once.'],
+    ],
+    related: ['unzip-files', 'batch-rename', 'compress-images', 'compress-pdf'],
+  },
+  {
+    slug: 'unzip-files', action: 'extract', group: 'Files',
+    title: 'Unzip files online, free and private',
+    description: 'Extract the files from a ZIP archive in your browser and keep working with them. Free, no upload, no account.',
+    h1: 'Extract a ZIP file', lead: 'Open a ZIP archive and get its files, then convert or rename them straight away. Nothing is uploaded.',
+    drop: 'Drop a ZIP file',
+    steps: ['Drop a ZIP file.', 'Extract ZIP is selected. Click Run.', 'Continue from the extracted files, or download them in one flat folder.'],
+    faq: [
+      ['What happens to folders inside the ZIP?', 'The files are collected in one flat folder, which makes them easy to process together.'],
+    ],
+    related: ['zip-files', 'batch-rename', 'convert-to-webp', 'merge-pdf'],
+  },
+  // ---------- Forkframe Cloud ----------
+  {
+    slug: 'mp4-to-mp3', action: 'extract-audio', values: { fmt: 'mp3' }, group: 'Video and audio', cloud: true,
+    title: 'MP4 to MP3: extract audio from video',
+    description: 'Extract the soundtrack of MP4, MOV and other videos as MP3, M4A or WAV. Free with a Forkframe Cloud account, 20 minutes a month.',
+    h1: 'Extract audio from video', lead: 'Save the soundtrack of a video as MP3, M4A or WAV.',
+    drop: 'Drop video files',
+    steps: ['Drop one or more videos.', 'Choose MP3, M4A or WAV.', 'Click Run, sign in to Forkframe Cloud if asked, and download the audio.'],
+    faq: [['Which video formats work?', 'MP4, MOV, MKV, WebM, AVI and most other common formats.']],
+    related: ['video-to-gif', 'trim-video', 'convert-video-to-mp4', 'compress-pdf'],
+  },
+  {
+    slug: 'video-to-gif', action: 'gif', group: 'Video and audio', cloud: true,
+    title: 'Video to GIF: make a GIF from a video',
+    description: 'Turn part of an MP4 or MOV video into an animated GIF at 320, 480 or 640 pixels wide. Free with a Forkframe Cloud account.',
+    h1: 'Make a GIF from a video', lead: 'Pick the start and end of a clip and get an animated GIF.',
+    drop: 'Drop a video',
+    steps: ['Drop a video.', 'Set the start and end on the timeline and choose the size.', 'Click Run, sign in to Forkframe Cloud if asked, and download the GIF.'],
+    faq: [['How long can the GIF be?', 'Any length, but GIFs grow fast: keep them under about 10 seconds and 480 pixels wide for easy sharing.']],
+    related: ['trim-video', 'mp4-to-mp3', 'convert-video-to-mp4', 'compress-images'],
+  },
+  {
+    slug: 'convert-video-to-mp4', action: 'convert-video', values: { fmt: 'mp4' }, group: 'Video and audio', cloud: true,
+    title: 'Convert MOV, MKV and AVI to MP4',
+    description: 'Convert MOV, MKV, AVI and WebM videos to MP4 that plays everywhere, and resize them on the way. Free with a Forkframe Cloud account.',
+    h1: 'Convert video to MP4', lead: 'Turn MOV, MKV or AVI files into MP4 that plays on every device.',
+    drop: 'Drop video files',
+    steps: ['Drop one or more videos.', 'MP4 is selected. Set a width to make the video smaller, or leave 0 to keep its size.', 'Click Run, sign in to Forkframe Cloud if asked, and download the MP4.'],
+    faq: [['Can I make the video smaller?', 'Yes. Set a width such as 1280 or 720: the height follows and the file shrinks.']],
+    related: ['trim-video', 'video-to-gif', 'mp4-to-mp3', 'compress-images'],
+  },
+  {
+    slug: 'trim-video', action: 'trim', group: 'Video and audio', cloud: true,
+    title: 'Trim video and audio online',
+    description: 'Cut a video or audio file to the part you want with a visual timeline. Video saves as MP4, audio as MP3. Free with a Forkframe Cloud account.',
+    h1: 'Trim video or audio', lead: 'Keep the part of a clip between two moments.',
+    drop: 'Drop a video or audio file',
+    steps: ['Drop a video or audio file.', 'Drag the start and end on the timeline.', 'Click Run, sign in to Forkframe Cloud if asked, and download the clip.'],
+    faq: [['Can I trim several files the same way?', 'Yes. The start and end apply to every file you drop.']],
+    related: ['video-to-gif', 'mp4-to-mp3', 'convert-video-to-mp4', 'merge-pdf'],
+  },
+  {
+    slug: 'word-to-pdf', action: 'office', group: 'Documents', cloud: true,
+    title: 'Word, Excel and PowerPoint to PDF',
+    description: 'Convert DOCX, XLSX, PPTX and OpenDocument files to PDF or PDF/A for archives. Free with a Forkframe Cloud account.',
+    h1: 'Convert Word to PDF', lead: 'Turn Word, Excel, PowerPoint and OpenDocument files into PDF, or PDF/A for long-term archives.',
+    drop: 'Drop office documents',
+    steps: ['Drop DOCX, XLSX, PPTX, ODT or similar files.', 'Choose PDF, or PDF/A for archives.', 'Click Run, sign in to Forkframe Cloud if asked, and download the PDFs.'],
+    faq: [['What is PDF/A?', 'An archival kind of PDF with every font embedded, required by many courts, tax offices and archives.']],
+    related: ['merge-pdf', 'compress-pdf', 'ocr-pdf', 'csv-to-excel'],
+  },
+  {
+    slug: 'ocr-pdf', action: 'ocr', group: 'Documents', cloud: true,
+    title: 'OCR: make scanned PDFs searchable',
+    description: 'Read the text in scanned PDFs and photos and save searchable PDFs you can select and copy from. Many languages. Free with a Forkframe Cloud account.',
+    h1: 'Make scanned PDFs searchable', lead: 'Recognize the text in scans and photos so you can search, select and copy it.',
+    drop: 'Drop scans or photos',
+    steps: ['Drop scanned PDFs or photos of documents.', 'Choose the language of the text.', 'Click Run, sign in to Forkframe Cloud if asked, and download searchable PDFs.'],
+    faq: [['Does the scan look different afterwards?', 'No. The page image stays the same; an invisible text layer is added on top.']],
+    related: ['jpg-to-pdf', 'redact-pdf', 'compress-pdf', 'word-to-pdf'],
+  },
+  {
+    slug: 'csv-to-excel', action: 'convert-table', values: { fmt: 'xlsx' }, group: 'Documents', cloud: true,
+    title: 'Convert CSV and JSON to Excel, and back',
+    description: 'Convert CSV and JSON files to Excel XLSX, or Excel to CSV and JSON. Free with a Forkframe Cloud account.',
+    h1: 'Convert CSV to Excel', lead: 'Turn CSV and JSON rows into Excel files, or Excel into CSV and JSON.',
+    drop: 'Drop CSV, JSON or Excel files',
+    steps: ['Drop CSV, JSON or XLSX files.', 'Choose Excel, CSV or JSON.', 'Click Run, sign in to Forkframe Cloud if asked, and download the files.'],
+    faq: [['Which sheet of an Excel file is converted?', 'The first sheet.']],
+    related: ['word-to-pdf', 'zip-files', 'batch-rename', 'merge-pdf'],
+  },
+  {
+    slug: 'redact-pdf', action: 'redact', group: 'Documents', cloud: true,
+    title: 'Redact PDFs: black out personal data',
+    description: 'Black out emails, phone numbers, card and IBAN numbers and words you choose in PDFs and scans. Free with a Forkframe Cloud account.',
+    h1: 'Redact personal data in PDFs', lead: 'Find and black out emails, phone, card and IBAN numbers, and names you add.',
+    drop: 'Drop PDFs or scans',
+    steps: ['Drop PDFs or images of documents.', 'Add names or words to hide, and the language of scans.', 'Click Run, sign in to Forkframe Cloud if asked, and download the redacted files.'],
+    faq: [['Is the text really removed?', 'Yes. A page with matches is replaced by an image with the matches blacked out, so the hidden text cannot be copied out. The rest of its text is recognized again, so the page stays searchable.']],
+    related: ['remove-exif', 'blur-faces', 'ocr-pdf', 'compress-pdf'],
+  },
+  {
+    slug: 'blur-faces', action: 'faces', group: 'Images', cloud: true,
+    title: 'Blur faces in photos automatically',
+    description: 'Find faces in photos and blur or pixelate them before you share, in bulk. Free with a Forkframe Cloud account.',
+    h1: 'Blur faces in photos', lead: 'Hide the faces in a batch of photos with blur or pixels.',
+    drop: 'Drop photos',
+    steps: ['Drop photos or a folder.', 'Choose blur or pixelate.', 'Click Run, sign in to Forkframe Cloud if asked, and download the photos.'],
+    faq: [['Which faces are found?', 'Faces turned to the camera or in profile. Check the results, and cover anything missed with an image editor.']],
+    related: ['remove-exif', 'redact-pdf', 'watermark-images', 'resize-images'],
+  },
+];
+
+/** Questions every task page answers, after its own. */
+export const commonFaq = {
+  browser: [
+    ['Are my files uploaded?', 'No. This runs in your browser: the files stay on your device and are not sent to any server.'],
+    ['Is it free?', 'Yes. Everything that runs in the browser is free, with no account, no watermark and no daily limit. Up to 500 files and 512 MiB at once.'],
+    ['Can I do more with the result?', 'Yes. Keep going from the result with another action, or open it in the node editor to build a workflow you can run again on new files.'],
+  ],
+  cloud: [
+    ['Do I need an account?', 'Yes, a free Forkframe Cloud account. Browsers cannot do this well, so it runs on our servers. The free plan includes 20 minutes of processing a month, and Pro gives 1000 minutes for $12 a month.'],
+    ['What happens to my files?', 'They are sent over an encrypted connection, processed, and deleted after the run. They are never used for anything else.'],
+    ['Can I do more with the result?', 'Yes. Keep going from the result with another action, or open it in the node editor to build a workflow you can run again on new files.'],
+  ],
+};

@@ -15,7 +15,7 @@
   --line-soft: #e6e3db;
   --text: #24221e;
   --muted: #6b675e;
-  --faint: #9b968b;
+  --faint: #716c62;
   --accent: #c23f1b;
   --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
   --ink: #24221e;
@@ -44,7 +44,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) {
     --bg: #151412; --surface: #1b1a17; --raised: #23211e; --sunken: #100f0d; --line: #37342e; --line-soft: #2b2925;
-    --text: #ebe7de; --muted: #a39d91; --faint: #77726a; --accent: #ef6a40; --ink: #ebe7de; --ink-text: #171614;
+    --text: #ebe7de; --muted: #a39d91; --faint: #8e897f; --accent: #ef6a40; --ink: #ebe7de; --ink-text: #171614;
     --hover: #ffffff0b; --good: #8cc27c; --warn: #e2ac57; --bad: #f2877c; --checker: #24221f;
     --shadow: 0 1px 2px #0006, 0 10px 30px #0005; --shadow-lg: 0 2px 6px #0007, 0 24px 60px #0008;
     color-scheme: dark;
@@ -52,7 +52,7 @@
 }
 :root[data-theme=dark] {
   --bg: #151412; --surface: #1b1a17; --raised: #23211e; --sunken: #100f0d; --line: #37342e; --line-soft: #2b2925;
-  --text: #ebe7de; --muted: #a39d91; --faint: #77726a; --accent: #ef6a40; --ink: #ebe7de; --ink-text: #171614;
+  --text: #ebe7de; --muted: #a39d91; --faint: #8e897f; --accent: #ef6a40; --ink: #ebe7de; --ink-text: #171614;
   --hover: #ffffff0b; --good: #8cc27c; --warn: #e2ac57; --bad: #f2877c; --checker: #24221f;
   --shadow: 0 1px 2px #0006, 0 10px 30px #0005; --shadow-lg: 0 2px 6px #0007, 0 24px 60px #0008;
   color-scheme: dark;
@@ -118,3 +118,9 @@ dialog[open]::backdrop { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Static site: a step that needs Forkframe on a computer. */
+.serverOnly { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.45;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 7%, transparent); border: 1px solid color-mix(in srgb, var(--tone, var(--accent)) 25%, transparent); }
+.serverOnly span { color: var(--muted); }
+.where { font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; padding: 2px 6px; border-radius: 999px; color: var(--muted); border: 1px solid var(--line); }

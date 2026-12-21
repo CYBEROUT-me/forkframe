@@ -7,7 +7,7 @@ import { previewImage } from '../editor/files';
 import { chain } from '../graph/model';
 import { cropBox, draw, execute, measure, paint, toBlob } from '../render/canvas';
 import { HANDLES, at as handleAt, drag, ratioFactor, tidy, type Box } from '../render/crop';
-import { postRun } from '../shared/run';
+import { runWorkflow } from '../shared/run';
 import { duration as clock, formatOf, kb } from './format';
 import { encodable, readPages, writePages, type ImagePlan } from './live';
 import { readZipBlob, readZipDirectory } from './zipread';
@@ -245,7 +245,7 @@ export function Timeline({ media, start, end, onChange }: TimelineProps) {
 
 // ---------- PDF pages: pick and order ----------
 
-/** Small pictures of the pages, drawn once per file by this server. */
+/** Small pictures of the pages, drawn once per file (by the server, or on the site by the browser). */
 const thumbs = new WeakMap<File, Promise<string[]>>();
 export const PAGE_LIMIT = 60;
 
@@ -255,7 +255,7 @@ function pagePictures(file: File, count: number): Promise<string[]> {
     const form = new FormData();
     form.append('graph', JSON.stringify(chain('Page pictures', [['pdfimg', { dpi: 36, pages: count > PAGE_LIMIT ? '1-' + PAGE_LIMIT : '' }], ['out', { fmt: 'jpeg', q: 70 }]])));
     form.append('files', file, file.name);
-    made = postRun(form, () => undefined).then(async (r) => {
+    made = runWorkflow(form, () => undefined).then(async (r) => {
       const entries = (await readZipDirectory(r.blob)).filter((e) => !e.directory).sort((a, b) => a.name.localeCompare(b.name));
       const urls: string[] = [];
       for (const e of entries) { const b = await readZipBlob(r.blob, e); if (b) urls.push(URL.createObjectURL(new Blob([b], { type: 'image/jpeg' }))); }

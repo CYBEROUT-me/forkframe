@@ -20,6 +20,7 @@ jobs:
         run: |
           npm ci
           npm run build
+          npm run build:site
           npm test
       - name: Install FFmpeg, Tesseract, Ghostscript and LibreOffice
         run: |

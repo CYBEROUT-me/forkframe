@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans · Forkframe</title>
+<meta name="description" content="Forkframe is free in your browser. Forkframe Cloud adds video, audio, scans and office files: free for 20 minutes a month, Pro for $12.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --bg: #f3f1ec; --raised: #fff; --line: #d9d5cb; --text: #24221e; --muted: #6b675e; --accent: #c23f1b; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151412; --raised: #23211e; --line: #37342e; --text: #ebe7de; --muted: #a39d91; --accent: #ef6a40; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: min(680px, 90%); margin: 56px auto 80px; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 500; letter-spacing: -.01em; }
+  h1 { font-size: 38px; margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 36px 0 6px; }
+  p, li { color: var(--muted); }
+  b { color: var(--text); font-weight: 600; }
+  a { color: var(--accent); }
+  .lead { font-size: 19px; color: var(--text); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin-bottom: 40px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 30px 0; }
+  .plan { background: var(--raised); border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 16px; }
+  .plan h2 { margin: 0; font-size: 21px; }
+  .price { font: 600 26px/1.2 ui-sans-serif, system-ui, sans-serif; color: var(--text); margin: 10px 0 2px; }
+  .plan ul { padding-left: 18px; margin: 12px 0; }
+  .plan li { margin: 4px 0; font-size: 14px; }
+  .go { display: inline-block; margin-top: 4px; font-weight: 600; text-decoration: none; }
+  main { width: min(980px, 92%); }
+  .mac { padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--raised); }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">← Forkframe</a><a href="/tools">All tools</a><a href="/editor">Editor</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><a href="/privacy">Privacy</a><a href="/feedback">Feedback</a></nav>
+  <h1>Plans</h1>
+  <p class="lead">Use Forkframe free in your browser. Add Forkframe Cloud for the steps that need our servers.</p>
+  <div class="plans">
+    <section class="plan"><h2>Browser</h2><p class="price">Free</p><p>No account.</p>
+      <ul><li>Images, PDFs, renaming, ZIPs and branching</li><li>The node editor and quick actions</li><li>Files never leave your device</li></ul>
+      <a class="go" href="/">Start →</a></section>
+    <section class="plan"><h2>Cloud Free</h2><p class="price">$0</p><p>A free account.</p>
+      <ul><li>Everything in Browser</li><li>Video, audio, scans, faces and office files</li><li>20 Cloud minutes a month</li><li>Uploads up to 100 MiB, one job at a time</li><li>Saved projects and run history</li></ul>
+      <a class="go" href="https://cloud.forkframe.app/dashboard">Create an account →</a></section>
+    <section class="plan"><h2>Cloud Pro</h2><p class="price">$12 <small>a month</small></p><p>or $120 a year, plus tax where it applies.</p>
+      <ul><li>Everything in Cloud Free</li><li>1,000 Cloud minutes a month</li><li>Uploads up to 2 GiB per run</li><li>Three jobs at a time, started before Free jobs</li></ul>
+      <a class="go" href="https://cloud.forkframe.app/dashboard?tab=plan">Upgrade →</a></section>
+    <section class="plan"><h2>Business</h2><p class="price">Self-hosted</p><p>On your own servers.</p>
+      <ul><li>Teams, roles, single sign-on and audit log</li><li>Watched folders and S3 buckets, schedules, webhooks</li><li>Files stay inside your company</li></ul>
+      <a class="go" href="https://buy.forkframe.app/">See Business →</a></section>
+  </div>
+  <p>Cloud minutes are the time your runs and previews take on our servers, counted per calendar month. A run stops when the minutes run out; nothing else is charged. Cancel Pro any time from the dashboard: it stays active until the end of the paid period. Payments are handled by Paddle, our merchant of record. See the <a href="/terms">terms</a>, the <a href="/refunds">refund policy</a> (14 days on your first payment) and the <a href="/privacy">privacy notice</a>. Questions: <a href="mailto:support@forkframe.app">support@forkframe.app</a>.</p>
+  <p class="mac" id="mac"><b>Forkframe for Mac?</b> We are thinking about a native Mac app that works offline and runs video, scans and office files on your own Mac, without Cloud. It is planned, not promised: <a href="/feedback?topic=mac">tell us if you would use it</a>.</p>
+  <p>Prefer your own machine? <a href="https://github.com/CYBEROUT-me/forkframe#run-it-with-docker">Forkframe Community</a> is free and open source.</p>
+</main>
+</body>
+</html>

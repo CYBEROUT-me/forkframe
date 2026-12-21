@@ -218,6 +218,7 @@ dl.facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, mi
 .action span { display: grid; min-width: 0; }
 .action b { font-size: 13.5px; font-weight: 600; }
 .action small { font-size: 12px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.action .where { margin-left: 6px; vertical-align: 1px; }
 
 #ops h3.other { font: 500 10.5px var(--mono); letter-spacing: .9px; text-transform: uppercase; color: var(--faint); margin-top: 10px; }
 #fields { display: grid; gap: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--raised); box-shadow: var(--shadow); }
@@ -314,12 +315,67 @@ dl.facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, mi
 #cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 28px; }
 .recipe { display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line-soft); transition: color .15s; }
 .recipe:hover h3 { color: var(--accent); }
-.recipe .row { color: var(--tone); font: 500 10.5px var(--mono); letter-spacing: .8px; text-transform: uppercase; gap: 8px; }
+.recipe .row { color: color-mix(in srgb, var(--tone) 68%, var(--text)); font: 500 10.5px var(--mono); letter-spacing: .8px; text-transform: uppercase; gap: 8px; }
 .recipe svg { width: 16px; height: 16px; }
 .recipe h3 { font-size: 19px; transition: color .15s; }
 .recipe p { font-size: 13.5px; flex: 1; }
 .recipe small { margin-top: 4px; font: 11.5px var(--mono); color: var(--faint); }
 #none { margin-top: 12px; }
+
+/* ---------- Forkframe for Mac (site only): planned if people want it ---------- */
+#mac { width: min(1180px, 92%); margin: 8px auto 56px; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; align-items: center;
+  padding: 40px 44px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(160deg, var(--raised), var(--surface) 70%); box-shadow: var(--shadow); }
+.macText { display: grid; gap: 16px; justify-items: start; }
+.macEyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 10.5px var(--mono); letter-spacing: .9px; text-transform: uppercase; color: var(--muted); }
+.macEyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+#mac h2 { font: 400 clamp(28px, 3vw, 36px)/1.1 var(--serif); letter-spacing: -.02em; }
+#mac h2 em { font-style: italic; color: var(--muted); }
+.macLead { font-size: 15px; line-height: 1.6; max-width: 52ch; }
+.macPoints { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 12px; }
+.macPoints li { display: flex; gap: 12px; align-items: flex-start; }
+.macPoints svg { width: 30px; height: 30px; padding: 6px; flex: none; border-radius: 8px; color: var(--text); background: var(--sunken); }
+.macPoints span { display: grid; gap: 1px; }
+.macPoints b { font-weight: 600; font-size: 14px; }
+.macPoints small { font-size: 13px; }
+#mac .row { gap: 18px; }
+.macArt { align-self: stretch; display: grid; place-items: center; min-height: 260px; padding: 18px; border-radius: 14px; border: 1px solid var(--line-soft);
+  background: radial-gradient(circle at 72% 28%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%), var(--sunken); }
+.macArt svg { width: 100%; max-width: 440px; height: auto; display: block; overflow: visible; }
+.macArt .m-frame { fill: var(--raised); stroke: var(--line); }
+.macArt .m-back { opacity: .92; }
+.macArt .m-front { filter: drop-shadow(0 14px 22px #2a241824) drop-shadow(0 2px 4px #2a241814); }
+.macArt .m-bar { fill: var(--surface); }
+.macArt .m-side { fill: var(--surface); }
+.macArt .m-light { fill: var(--line); }
+.macArt .m-label { fill: var(--line); }
+.macArt .m-sheet { fill: var(--raised); stroke: var(--faint); stroke-width: 1; }
+.macArt .m-fold { fill: none; stroke: var(--faint); stroke-width: 1; }
+.macArt .m-lifted { filter: drop-shadow(0 6px 8px #2a241830); }
+.macArt .m-title { font: 600 10px var(--sans); fill: var(--muted); }
+.macArt .m-drop { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.macArt .m-arrow { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.macArt .m-hint { font: 500 10px var(--sans); fill: var(--accent); }
+.macArt .m-track { fill: var(--sunken); }
+.macArt .m-done { fill: var(--good); opacity: .75; }
+.macArt .m-progress { fill: var(--accent); }
+.macArt .m-badge { fill: var(--accent); }
+.macArt .m-count { font: 700 10px var(--sans); fill: #fff; }
+.macArt .m-pointer { fill: var(--ink); stroke: var(--raised); stroke-width: 1.3; stroke-linejoin: round; }
+.macArt .m-dragged { animation: mac-float 4s ease-in-out infinite; transform-box: fill-box; }
+@keyframes mac-float { 50% { translate: 0 -3px; } }
+:root[data-theme=dark] .macArt .m-front, :root[data-theme=dark] .macArt .m-lifted { filter: drop-shadow(0 14px 22px #0008); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .macArt .m-front, :root:not([data-theme=light]) .macArt .m-lifted { filter: drop-shadow(0 14px 22px #0008); } }
+@media (max-width: 860px) {
+  #mac { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 26px 22px; margin-bottom: 40px; }
+  .macArt { order: -1; min-height: 0; padding: 12px 10px; }
+  .macArt svg { max-width: 360px; }
+}
+@media (max-width: 600px) {
+  #mac .row { width: 100%; }
+  #mac .btn.primary { width: 100%; }
+}
+/* On the site's home page the tool list (#guide) comes first; the card sits just above the footer. */
+body:has(> #guide) > #root > #mac { order: 2; }
 
 footer { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line); padding: 22px 0 38px; font-size: 13px; color: var(--muted); }
 footer a:hover { color: var(--text); }
@@ -350,3 +406,24 @@ footer a:hover { color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   #quickProgress.wait i { animation: none; width: 100%; opacity: .5; }
 }
+
+/* ---------- Static text of the site's pages (site/finish.mjs) ----------
+ * It follows the tool in the HTML, after #root; the footer React draws moves below it. */
+body:has(> #guide) { display: flex; flex-direction: column; }
+body:has(> #guide) > #root { display: contents; }
+body:has(> #guide) > #root > footer { order: 2; }
+#guide { order: 1; width: min(1180px, 92%); margin: 0 auto; padding: 8px 0 48px; border-top: 1px solid var(--line); }
+#guide h2 { font-family: var(--serif); font-size: 24px; font-weight: 400; letter-spacing: -.01em; margin: 32px 0 12px; }
+#guide h3 { font-size: 14.5px; font-weight: 600; margin: 18px 0 4px; }
+#guide p, #guide li { color: var(--muted); max-width: 68ch; }
+#guide .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+#guide ol { padding-left: 20px; margin: 0; }
+#guide ol li { margin: 6px 0; }
+#guide .runs { margin-top: 16px; }
+#guide a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+#guide a:hover { text-decoration-color: var(--accent); }
+#guide .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 24px; list-style: none; padding: 0; margin: 0; }
+#guide .tools li { margin: 3px 0; }
+#guide .tools small { display: block; }
+#guide h3.group { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 22px; }
+@media (max-width: 860px) { #guide .cols { grid-template-columns: 1fr; gap: 0; } }

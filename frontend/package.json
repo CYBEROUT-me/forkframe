@@ -5,13 +5,19 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:site": "tsc --noEmit && vite build --mode site && node site/finish.mjs",
     "test": "vitest run",
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@jsquash/webp": "1.5.0",
     "@xyflow/react": "^13.1.0",
+    "gifenc": "1.0.3",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "utif2": "4.1.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

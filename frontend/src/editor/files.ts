@@ -1,5 +1,6 @@
 /** Reading the files people drop or choose. */
 import { mediaOf } from '../graph/catalog';
+import { SITE } from '../shared/site';
 import type { Media } from '../graph/types';
 import { request } from '../shared/api';
 import { canvas, toBlob } from '../render/canvas';
@@ -38,9 +39,11 @@ async function rasterize(f: File) {
   return blob!;
 }
 
-/** Decode any image for the previews: HEIC through the server, SVG in the browser. */
+/** Decode any image for the previews: HEIC through the server (or Safari on the site), SVG in the browser. */
 export async function previewImage(f: File): Promise<ImageBitmap> {
   if (isSvg(f)) return decode(await rasterize(f));
+  // On the site only browsers that read HEIC themselves (Safari) can show it.
+  if (isHeic(f) && SITE) return decode(f).catch(() => { throw Error('this browser cannot open HEIC photos'); });
   if (isHeic(f)) return decode(await (await request('convert', { fmt: 'png', q: 100 }, f)).blob());
   return decode(f);
 }

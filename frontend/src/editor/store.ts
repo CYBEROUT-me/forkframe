@@ -6,6 +6,7 @@
  * of any type; the previews follow the file picked in each batch.
  */
 import { create } from 'zustand';
+import { SITE } from '../shared/site';
 import { MEDIA, accepts, passes } from '../graph/catalog';
 import { gallery } from './templates';
 import {
@@ -15,8 +16,11 @@ import {
 import type { Graph, GraphNode, Media, NodeType } from '../graph/types';
 import { demo, type Picture } from '../render/canvas';
 import { request } from '../shared/api';
+import { runWorkflow } from '../shared/run';
+import { serverStep } from '../local/support';
 import { takeHandoff } from '../shared/handoff';
 import { fileMedia, previewImage } from './files';
+import { sampleFor } from './samples';
 
 /** The file shown in the previews of one source. */
 export interface Item {
@@ -52,6 +56,8 @@ export interface EditorState {
   history: [string, number][];
   future: [string, number][];
   status: string;
+  /** The status of an export that failed in a way worth reporting; '' otherwise. */
+  failure: string;
   locked: boolean;
   /** Counts on cards after a run. */
   badges: Record<number, string>;
@@ -83,7 +89,8 @@ export interface EditorState {
   minimap: boolean;
 }
 
-const projectId = location.pathname.match(/^\/project\/([a-f0-9]{32})$/)?.[1] ?? null;
+// A saved project: /project/<id> on a Forkframe server, /editor#project=<id> on the site (Forkframe Cloud).
+const projectId = (SITE ? location.hash.match(/^#project=([a-f0-9]{32})$/) : location.pathname.match(/^\/project\/([a-f0-9]{32})$/))?.[1] ?? null;
 const requested = location.hash.slice(7);
 const starter = !projectId && location.hash.startsWith('#start=') && Object.hasOwn(starters, requested) ? requested : '';
 
@@ -108,6 +115,7 @@ export const useEditor = create<EditorState>()(() => ({
   history: [],
   future: [],
   status: problem || 'Ready · Try the sample or drop any files',
+  failure: '',
   locked: false,
   badges: {},
   revision: 0,
@@ -178,7 +186,13 @@ function defaultStatus(): string {
   const item = s.items[''];
   if (item?.error) return item.error;
   if (!files) return s.graph.nodes.length + ' nodes · ' + outs + ' outputs · Sample image · Drop any files';
-  return files + (files === 1 ? ' file · ' : ' files · ') + outs + (outs === 1 ? ' output' : ' outputs') + ' · Processed on the server';
+  return files + (files === 1 ? ' file · ' : ' files · ') + outs + (outs === 1 ? ' output' : ' outputs') + ' · Processed ' + where();
+}
+
+/** Where the workflow runs: on the site in the browser unless a step needs Forkframe Cloud. */
+export function where(): string {
+  if (!SITE) return 'on the server';
+  return serverStep(get().graph) ? 'in Forkframe Cloud' : 'in your browser';
 }
 
 /** Run after every change: keep the selection valid, store the graph and update the status. */
@@ -439,8 +453,11 @@ async function load(file: File | null): Promise<Item> {
   try {
     if (item.media === 'image') item.img = await previewImage(file);
     if (item.media === 'video' || item.media === 'audio') {
-      const tracks = await (await request('tracks', {}, file)).json() as { video: boolean; audio: boolean };
-      if (!tracks.video) item.media = 'audio';
+      // The site has no server to probe tracks: the browser's player shows what it can.
+      if (!SITE) {
+        const tracks = await (await request('tracks', {}, file)).json() as { video: boolean; audio: boolean };
+        if (!tracks.video) item.media = 'audio';
+      }
       item.url = URL.createObjectURL(file);
     }
   } catch (e) {
@@ -519,6 +536,23 @@ export async function receive(list: FileList | File[], sourceId = 0) {
   if (!get().items[slot]?.error) say(files.length + (files.length === 1 ? ' file · ' : ' files · ') + [...new Set(files.map(fileMedia))].join(', ') + ' · Ready');
 }
 
+/** The sample of the template still open, when the sample image does not suit it. */
+export function templateSample(): Promise<File | null> {
+  const s = get();
+  return s.starter && s.graph.name === starters[s.starter].name ? sampleFor(s.starter) : Promise.resolve(null);
+}
+
+/** The guide's first step: the template's own sample as the files, or the sample image. */
+export async function takeSample() {
+  try {
+    const file = await templateSample();
+    if (file) return await receive([file]);
+  } catch (e) {
+    return say((e as Error).message);
+  }
+  showGuide(1);
+}
+
 /** Back to the sample (first source) or no files (other sources). */
 export function resetSources() {
   for (const item of Object.values(get().items)) drop(item);
@@ -534,6 +568,7 @@ export function frameFor(slot: string, start: number): ImageBitmap | string | nu
   const key = slot + '#' + item.name + '#' + start;
   const cached = s.frames.get(key);
   if (cached) return cached;
+  // On the site a frame comes from Forkframe Cloud: it needs an account and counts its seconds.
   s.frames.set(key, 'Loading frame…');
   request('media', { fmt: 'png', start }, item.file)
     .then((r) => r.blob())
@@ -544,7 +579,7 @@ export function frameFor(slot: string, start: number): ImageBitmap | string | nu
   return 'Loading frame…';
 }
 
-/** Page 1 of a source's current PDF, rendered small by the server; fetched once, then cached. */
+/** Page 1 of a source's current PDF, rendered small (by the server, or on the site by the browser); fetched once, then cached. */
 export function pageFor(slot: string): ImageBitmap | string | null {
   const s = get(), item = s.items[slot];
   if (!item?.file || item.media !== 'pdf') return null;
@@ -561,11 +596,13 @@ export function pageFor(slot: string): ImageBitmap | string | null {
     ],
   }));
   form.append('files', item.file, item.name);
-  fetch('/api/v2/run?single=1', { method: 'POST', body: form })
-    .then(async (r) => {
+  const page = SITE
+    ? runWorkflow(form, () => undefined, true).then((r) => r.blob)
+    : fetch('/api/v2/run?single=1', { method: 'POST', body: form }).then(async (r) => {
       if (!r.ok) throw Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? 'No preview');
-      return createImageBitmap(await r.blob());
-    })
+      return r.blob();
+    });
+  page.then((blob) => createImageBitmap(blob))
     .then((img) => get().frames.set(key, img))
     .catch((e: Error) => get().frames.set(key, e.message))
     .finally(() => set((t) => ({ revision: t.revision + 1 })));

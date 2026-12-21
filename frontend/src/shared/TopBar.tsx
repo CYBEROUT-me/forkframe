@@ -1,21 +1,25 @@
 /** The bar at the top of every React page: logo, links and the account menu. */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { hasWorkspace, workspace } from './api';
+import { cloudState, knownToCloud } from './cloud';
+import { PATHS, SITE, cloudUrl } from './site';
 import { Logo } from './ui';
 import './topbar.css';
 
-export type Page = 'home' | 'projects' | 'editor' | 'admin';
+export type Page = 'home' | 'projects' | 'editor' | 'admin' | 'feedback';
 
 type Session = { email: string | null; role: string | null; organization: boolean; password: boolean };
 
 /** Who is signed in. Null while unknown, and always null in the Community edition. */
 function useSession(): [Session | null, boolean, () => void] {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(hasWorkspace());
+  // On the site, only visitors who use Forkframe Cloud ask it who is signed in.
+  const asks = hasWorkspace() && (!SITE || knownToCloud());
+  const [loading, setLoading] = useState(asks);
   useEffect(() => {
-    if (!hasWorkspace()) return;
+    if (!asks) return;
     let live = true;
-    workspace<Session>('session')
+    (SITE ? cloudState().then((c) => ({ email: c.email, role: null, organization: false, password: true })) : workspace<Session>('session'))
       .then((s) => { if (live) setSession(s); })
       .catch(() => {})
       .finally(() => { if (live) setLoading(false); });
@@ -82,22 +86,25 @@ export function TopBar({ current, loading = false }: { current: Page; loading?: 
 
   const signOut = async () => {
     try { await workspace('logout'); } catch { /* the session is gone either way */ }
+    try { localStorage.removeItem('forkframe.cloud'); } catch { /* this page only */ }
     forget();
-    location.href = '/dashboard';
+    if (SITE) location.reload(); else location.href = '/dashboard';
   };
   const link = (page: Page, href: string, text: string, id?: string) => (
     <a className="ff-link" id={id} href={href} aria-current={current === page ? 'page' : undefined}
       onClick={(e) => { if (current !== page && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) setLeaving(true); }}>{text}</a>
   );
-  const next = encodeURIComponent(location.pathname + location.search);
+  // On the site, accounts live on Forkframe Cloud: signing in there returns here.
+  const next = encodeURIComponent(SITE ? location.origin + location.pathname + location.search : location.pathname + location.search);
 
   return (
     <div className="ff-bar" role="navigation" aria-label="Forkframe">
-      <a className="ff-brand" href="/start" aria-label="Forkframe home"><Logo size={26} />Forkframe</a>
+      <a className="ff-brand" href={PATHS.home} aria-label="Forkframe home"><Logo size={26} />Forkframe</a>
       <div className="ff-links">
-        {link('home', '/start', 'Home')}
-        {workspaceOn && link('projects', '/dashboard', 'Projects', 'dashboard')}
-        {link('editor', '/', 'Editor')}
+        {link('home', PATHS.home, 'Home')}
+        {workspaceOn && link('projects', cloudUrl('/dashboard'), 'Projects', 'dashboard')}
+        {link('editor', PATHS.editor, 'Editor')}
+        {SITE && <a className="ff-link" id="pricing" href="/plans">Pricing</a>}
         {admin && link('admin', '/admin', 'Admin', 'adminLink')}
       </div>
       <span className="ff-space" />
@@ -115,7 +122,7 @@ export function TopBar({ current, loading = false }: { current: Page; loading?: 
             <button className="ff-item" role="menuitem" id="logout" onClick={() => void signOut()}>Sign out</button>
           </div>
         </div>
-      ) : <a className="ff-signin" id="signin" href={'/dashboard?next=' + next}>Sign in</a>)}
+      ) : <a className="ff-signin" id="signin" href={cloudUrl('/dashboard?next=' + next)}>Sign in</a>)}
       <div className="ff-progress" role="progressbar" aria-label="Loading" aria-hidden={!(loading || sessionLoading || leaving)}
         data-active={(loading || sessionLoading || leaving) || undefined} />
       {session?.email && <AccountDialog open={dialog} session={session} onClose={() => setDialog(false)} />}

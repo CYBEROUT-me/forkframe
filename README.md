@@ -4,6 +4,8 @@ Visual workflows for images, video, audio, PDFs, spreadsheets, documents and fil
 
 This is the Community edition: free and open source under the Apache License 2.0.
 
+Try it without installing anything at [forkframe.app](https://forkframe.app): image, file and branching steps run there inside your browser, and your files are never uploaded. Video, audio, PDF, OCR and office steps need Forkframe on your computer.
+
 ## Run it with Docker
 
 ```sh
@@ -40,7 +42,7 @@ See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for the editor, the nodes and the A
 | Automations: hot folders, S3 buckets, schedules, webhooks | | yes |
 | License | Apache 2.0, free | per person, yearly |
 
-The Business edition is a separate, licensed image for organizations that run Forkframe on their own servers.
+The Business edition is a separate, licensed image for organizations that run Forkframe on their own servers: see [buy.forkframe.app](https://buy.forkframe.app).
 
 ## Layout
 

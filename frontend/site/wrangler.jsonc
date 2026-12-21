@@ -1,0 +1,16 @@
+// forkframe.app: the static site, served by Cloudflare from frontend/dist-site (npm run build:site).
+{
+  "name": "forkframe-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../dist-site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Only forkframe.app: no workers.dev address, no preview addresses.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "forkframe.app", "custom_domain": true }
+  ]
+}

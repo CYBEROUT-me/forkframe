@@ -1,0 +1,3 @@
+aileron.ttf is Aileron Regular by Sora Sagano (dotcolon.net), released into the public domain under CC0 1.0.
+It is the reduced copy that Pillow embeds as its default font (PIL.ImageFont.load_default), so watermarks
+drawn in the browser use the same letters as the server's.

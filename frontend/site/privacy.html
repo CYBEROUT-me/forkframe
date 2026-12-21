@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Forkframe</title>
+<meta name="description" content="What Forkframe keeps: files processed in your browser are never uploaded; Forkframe Cloud deletes files after each run.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --bg: #f3f1ec; --raised: #fff; --line: #d9d5cb; --text: #24221e; --muted: #6b675e; --accent: #c23f1b; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151412; --raised: #23211e; --line: #37342e; --text: #ebe7de; --muted: #a39d91; --accent: #ef6a40; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: min(680px, 90%); margin: 56px auto 80px; }
+  h1, h2 { font-family: ui-serif, Georgia, serif; font-weight: 500; letter-spacing: -.01em; }
+  h1 { font-size: 38px; margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 36px 0 6px; }
+  p, li { color: var(--muted); }
+  b { color: var(--text); font-weight: 600; }
+  a { color: var(--accent); }
+  .lead { font-size: 19px; color: var(--text); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin-bottom: 40px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">← Forkframe</a><a href="/tools">All tools</a><a href="/editor">Editor</a><a href="/plans">Pricing</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><a href="/feedback">Feedback</a></nav>
+  <h1>Privacy</h1>
+  <p class="lead">Most of Forkframe works inside your browser, and those files are never uploaded. Steps that need our servers run in Forkframe Cloud, which keeps your files only for the run.</p>
+
+  <h2>Files processed in your browser</h2>
+  <p>Image, PDF and file steps (resizing, converting, watermarks, merging and splitting PDFs, renaming, ZIPs and others) run on your own device. Your browser reads the files, previews them and makes the results, which are downloaded from your device. These files, their names and pictures are not sent anywhere.</p>
+
+  <h2>Files processed in Forkframe Cloud</h2>
+  <p>Steps marked <b>Cloud</b> (video, audio, reading scans, hiding faces, office files) need tools that run on our servers. When you run a workflow with such a step, its files are uploaded over an encrypted connection to Forkframe Cloud, processed, and deleted:</p>
+  <ul>
+    <li>the files you upload are deleted when the run ends;</li>
+    <li>the result is deleted after you download it, and at the latest 30 minutes after the run;</li>
+    <li>nothing is kept after a restart of the service, and files are never used for anything but your run.</li>
+  </ul>
+  <p>Forkframe Cloud runs on Railway's servers in the European Union.</p>
+
+  <h2>Your Forkframe Cloud account</h2>
+  <p>Cloud steps need a free account. For it we keep:</p>
+  <ul>
+    <li>your email address and a scrambled form of your password (never the password itself);</li>
+    <li>the projects you save, and their run history: names, times, sizes and whether a run worked, never the files;</li>
+    <li>how many Cloud minutes you used each month;</li>
+    <li>for Pro, the identifiers Paddle gives your subscription, and its status.</li>
+  </ul>
+  <p>We send you email only about your account: confirming your address, resetting your password. Delete your account any time on the Plan tab of the <a href="https://cloud.forkframe.app/dashboard">dashboard</a>; that removes all of the above. Only a scrambled form of the email address (which cannot be turned back into it) and the minutes used this month stay until the month ends, so that a new account with the same address does not get new free minutes.</p>
+  <p>To keep out automated sign-ups, the sign-up form may show Cloudflare Turnstile, which checks that a person is creating the account. Cloudflare sees the browser's signals for this check only.</p>
+
+  <h2>What stays in your browser</h2>
+  <p>To be useful the next time you visit, the site keeps a few things in your browser's own storage, on your device only: your light or dark theme, the workflow you built in the editor, a short list of recent runs on the home page (the action and the names, types and sizes of the files, never their contents), and files you send from the home page to the editor until the editor opens them. Clear this site's data in your browser to remove them.</p>
+
+  <h2>Cookies and visit counts</h2>
+  <p>Signing in to Forkframe Cloud sets one cookie on cloud.forkframe.app that keeps you signed in. There are no ads or tracking cookies.</p>
+  <p>To learn which pages are used, forkframe.app counts visits with Cloudflare Web Analytics. Its small script sets no cookies, stores nothing on your device and does not follow you to other sites. It sends Cloudflare the page you open, the page you came from, your browser how fast the page loaded and, from your IP address, your country. It does not identify you. Your files and anything you type never reach it. These are the only scripts from other sites, besides Paddle's checkout on the dashboard when you choose to upgrade. See <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>.</p>
+
+  <h2 id="feedback">Feedback</h2>
+  <p>The <a href="/feedback">feedback form</a> sends what you write to Forkframe Cloud, which emails it to our team and keeps no copy of its own. It sends the topic and your message; your email address only if you give one; and for a bug report, if you leave that box ticked, your browser's name and version, your screen size and the page of this site you came from (its address without anything after it). The form shows exactly these details before you send. We use your email address only to reply to you, and keep the message in our mailbox as long as we need it to handle what you wrote. To limit abuse, Forkframe Cloud counts messages per IP address for an hour, in memory only.</p>
+
+  <h2>Payments</h2>
+  <p>Forkframe Cloud Pro and Forkframe Business are sold by Paddle, which handles payment details and taxes as the merchant of record. We never see your card. See <a href="https://www.paddle.com/legal/privacy" rel="noopener">Paddle's privacy notice</a>. Business licenses are bought on <a href="https://buy.forkframe.app/">buy.forkframe.app</a>, which has <a href="https://buy.forkframe.app/privacy">its own privacy notice</a>.</p>
+
+  <h2>Hosting</h2>
+  <p>The pages of forkframe.app are served by Cloudflare; Forkframe Cloud by Railway. Like any web host, they handle your IP address and each request to deliver it and to protect the service from attacks. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's</a> and <a href="https://railway.com/legal/privacy" rel="noopener">Railway's</a> privacy policies.</p>
+
+  <h2>Who we are</h2>
+  <p>Forkframe is run by FOP Yukhno Oleksandr Viacheslavovych, a sole trader registered in Ukraine. Questions about your data, or a request to see, correct or delete it: <a href="mailto:support@forkframe.app">support@forkframe.app</a>.</p>
+</main>
+</body>
+</html>

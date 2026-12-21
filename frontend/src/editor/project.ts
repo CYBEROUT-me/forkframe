@@ -2,6 +2,7 @@
 import { validate } from '../graph/model';
 import type { Graph } from '../graph/types';
 import { workspace } from '../shared/api';
+import { PATHS, SITE } from '../shared/site';
 import { refresh, say, serialize, useEditor } from './store';
 
 const get = useEditor.getState;
@@ -40,7 +41,8 @@ export async function saveOrCreate() {
       return;
     }
     const p = await workspace<{ id: string }>('create', { graph: s.graph });
-    location.href = '/project/' + p.id;
+    location.href = SITE ? PATHS.editor + '#project=' + p.id : '/project/' + p.id;
+    if (SITE) location.reload();
   } catch (e) {
     say((e as Error).message + ' · Save JSON keeps a local copy.');
   }

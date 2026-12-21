@@ -1,5 +1,7 @@
 /** The operations for the dropped files: grouped cards to choose from, and the chosen action's settings with a Run button. */
+import { REPORT_URL, openReport } from '../shared/report';
 import { useState } from 'react';
+import { ServerOnly } from '../shared/ServerOnly';
 import { Icon } from '../shared/ui';
 import { grouped, type Action, type ActionGroup, type Field, type Values } from './actions';
 import { ASPECTS, largest } from '../render/crop';
@@ -14,7 +16,7 @@ const purposes: Record<ActionGroup, string> = {
 
 export const modKey = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
-export function Chooser({ list, chosen, onChoose }: { list: Action[]; chosen?: string; onChoose: (a: Action) => void }) {
+export function Chooser({ list, marked, chosen, onChoose }: { list: Action[]; marked?: Set<string>; chosen?: string; onChoose: (a: Action) => void }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const shown = q ? list.filter((a) => [a.title, a.hint, a.group, purposes[a.group]].join(' ').toLowerCase().includes(q)) : list;
@@ -36,7 +38,7 @@ export function Chooser({ list, chosen, onChoose }: { list: Action[]; chosen?: s
             {items.map((a) => (
               <button key={a.id} className="action" data-action={a.id} aria-pressed={chosen === a.id} onClick={() => onChoose(a)}>
                 <Icon path={a.icon} />
-                <span><b>{a.title}</b><small>{a.hint}</small></span>
+                <span><b>{a.title}{marked?.has(a.id) && <em className="where" title="Runs in Forkframe Cloud · free account, 20 minutes a month">Cloud</em>}</b><small>{a.hint}</small></span>
               </button>
             ))}
           </div>
@@ -119,6 +121,8 @@ function Adjustments({ adjust, onAdjust, size, cropping, onCropping }: AdjustPro
 
 interface PanelProps {
   action: Action;
+  /** The action needs server tools, so on the site it runs in Forkframe Cloud. */
+  server?: boolean;
   values: Values;
   onValues: (v: Values) => void;
   busy: boolean;
@@ -140,9 +144,11 @@ interface PanelProps {
   imageSize?: { width: number; height: number };
   cropping?: boolean;
   onCropping?: (on: boolean) => void;
+  /** The status is this run's error: offer to report it (the site only). */
+  failed?: boolean;
 }
 
-export function Panel({ action, values, onValues, busy, progress, status, done, resultLink, onRun, onEdit, adjust, onAdjust, onTry, tryName, count, imageSize, cropping, onCropping }: PanelProps) {
+export function Panel({ action, server, values, onValues, busy, progress, status, done, resultLink, onRun, onEdit, adjust, onAdjust, onTry, tryName, count, imageSize, cropping, onCropping, failed }: PanelProps) {
   return (
     <div id="fields" key={action.id} className="appear" style={{ '--tone': tones[action.group] } as React.CSSProperties}>
       <div className="panelHead">
@@ -155,6 +161,7 @@ export function Panel({ action, values, onValues, busy, progress, status, done, 
         </div>
       )}
       {adjust && onAdjust && <Adjustments adjust={adjust} onAdjust={onAdjust} size={imageSize} cropping={!!cropping} onCropping={onCropping ?? (() => undefined)} />}
+      {server && <ServerOnly />}
       <div className="runRow">
         <button className={'btn primary run' + (busy ? ' busy' : '')} id="quickRun" onClick={onRun}>
           {busy ? 'Stop' : <>{count > 1 ? 'Run on ' + count + ' files' : 'Run'}<kbd>{modKey} ↵</kbd></>}
@@ -165,7 +172,8 @@ export function Panel({ action, values, onValues, busy, progress, status, done, 
         className={progress === null ? 'wait' : ''}><i style={progress === null ? undefined : { width: progress + '%' }} /></div>}
       <div id="quickStatus" role="status" className={done ? 'done' : ''}>
         {done && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5L10 17.5L19 7" /></svg>}
-        <span>{status}{resultLink && <> · <a id="quickResult" href={resultLink.url} download={resultLink.name}>Download again</a></>}</span>
+        <span>{status}{resultLink && <> · <a id="quickResult" href={resultLink.url} download={resultLink.name}>Download again</a></>}
+          {failed && <> · <a id="quickReport" href={REPORT_URL} onClick={(e) => openReport(e, action.title + ': ' + status)}>Report this</a></>}</span>
       </div>
       <button className="link" id="quickEdit" disabled={busy} onClick={onEdit}>Open as a workflow in the editor ↗</button>
     </div>

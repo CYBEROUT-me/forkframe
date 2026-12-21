@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { MEDIA, faceStyles, fileDefs, kinds, languages, mediaLabels, takes } from '../graph/catalog';
+import { runsInBrowser } from '../local/support';
+import { ServerOnly } from '../shared/ServerOnly';
+import { SITE } from '../shared/site';
 import { RATIOS, detached, eligible, fileType, find, heightFor, isTuned, label, mediaType, rootOf, widthFor } from '../graph/model';
 import type { FileStep, GraphNode, Media } from '../graph/types';
 import { Icon, Input, Select } from '../shared/ui';
@@ -14,7 +17,9 @@ export interface InspectorProps {
   onChooseFiles: (sourceId: number) => void;
 }
 
-const fmtOptions: [string, string][] = [['webp', 'WebP'], ['jpeg', 'JPEG'], ['png', 'PNG'], ['avif', 'AVIF'], ['gif', 'GIF']];
+const fmtOptions: [string, string][] = ([['webp', 'WebP'], ['jpeg', 'JPEG'], ['png', 'PNG'], ['avif', 'AVIF'], ['gif', 'GIF']] as [string, string][])
+  // The site's browsers cannot write AVIF yet.
+  .filter(([v]) => !SITE || v !== 'avif');
 const positions: [string, string][] = [['br', 'Bottom right'], ['bl', 'Bottom left'], ['tr', 'Top right'], ['tl', 'Top left'], ['center', 'Center'], ['tile', 'Tiled']];
 const batchLabels: Record<string, string> = {
   extensions: 'Extensions · pdf, jpg', contains: 'Name contains', pattern: 'Name pattern', order: 'Sort by', reverse: 'Descending ',
@@ -38,8 +43,8 @@ function hintFor(n: GraphNode): string {
   if (n.type === 'gate') return 'Green follows If. Orange follows Else. Select the next card to change its branch.';
   if (fileType(n.type)) return fileDefs[n.type as FileStep].hint;
   if (n.type === 'frame') return 'Takes video. Add image steps after this frame, then Encode.';
-  if (mediaType(n.type)) return 'Takes ' + takes(n.type) + ' and renders it with FFmpeg on the server.';
-  if (n.type === 'out') return 'Takes images and encodes them on the server. Add a step to insert it before encoding.';
+  if (mediaType(n.type)) return 'Takes ' + takes(n.type) + ' and renders it with FFmpeg ' + (SITE ? 'in Forkframe Cloud.' : 'on the server.');
+  if (n.type === 'out') return 'Takes images and encodes them ' + (!SITE ? 'on the server' : runsInBrowser(n) ? 'in your browser' : 'in Forkframe Cloud') + '. Add a step to insert it before encoding.';
   if (n.type === 'crop') return 'Cuts the image to the box. Values are percent of the image that arrives here, so the box fits every file of a batch.';
   return 'Takes images. Add a step after this card. To branch, add an output or duplicate a step.';
 }
@@ -89,6 +94,7 @@ export function Inspector({ onCompare, onChooseFiles }: InspectorProps) {
           <small>{n.type === 'src' ? describe(n) : 'Takes ' + takes(n.type)}</small>
         </div>
       </div>
+      {SITE && !runsInBrowser(n) && <ServerOnly what={n.type === 'out' ? n.fmt!.toUpperCase() + ' output' : 'This step'} />}
       <div className="previewHead"><span className="label">Preview</span><small id="counter">{counter}</small></div>
       <video id="player" ref={player} controls hidden={!playable} src={playable ? item!.url! : undefined} />
       {cropping

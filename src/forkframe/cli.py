@@ -129,7 +129,7 @@ def main(argv=None):
     from .app import EE
     try:
         # A license only counts with the Business code installed; it is checked in full when the app starts.
-        config.check_config(organization=bool(EE and os.getenv('FORKFRAME_LICENSE', '').strip()))
+        config.check_config(organization=bool(EE and os.getenv('FORKFRAME_LICENSE', '').strip()), cloud=bool(EE and config.CLOUD))
     except RuntimeError as exc:
         parser.exit(2, f'forkframe: {exc}\n')
     for note in doctor():
@@ -163,6 +163,9 @@ def main(argv=None):
     print('Press Ctrl+C to stop.', flush=True)
     if browse:
         webbrowser.open(f'http://{local}:{port}/start')
+    if app.state.backup:
+        from . import backup
+        backup.start(app.state.backup, 'FORKFRAME')
     try:
         serve(app, sock, args.log_level or ('info' if config.RAILWAY else 'warning'))
     except KeyboardInterrupt:

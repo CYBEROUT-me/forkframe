@@ -1,4 +1,7 @@
 /** Run a workflow on the server as a job: upload, wait in the queue, download the result. */
+import { serverStep } from '../local/support';
+import type { Graph } from '../graph/types';
+import { CLOUD, SITE, cloudUrl } from './site';
 
 export type Report = Record<string, { done: number; skipped: number }>;
 export interface RunResult { blob: Blob; name: string; count: number; report: Report }
@@ -24,14 +27,18 @@ function failure(message: string, node?: number) {
 function upload(form: FormData, progress: (text: string) => void, single: boolean): Promise<Job> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/v2/jobs' + (single ? '?single=1' : ''));
+    xhr.open('POST', cloudUrl('/api/v2/jobs') + (single ? '?single=1' : ''));
     xhr.responseType = 'json';
+    xhr.withCredentials = !!CLOUD;
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && e.loaded < e.total) progress('Uploading ' + Math.round((e.loaded / e.total) * 100) + '%…');
     };
     xhr.onload = () => {
       const body = xhr.response ?? {};
-      if (xhr.status !== 202) return reject(failure(body.error || 'The server could not run this workflow (' + xhr.status + ')', body.node ?? undefined));
+      if (xhr.status !== 202) {
+        const error = failure(body.error || 'The server could not run this workflow (' + xhr.status + ')', body.node ?? undefined);
+        return reject(Object.assign(error, { signin: !!body.signin, status: xhr.status }));
+      }
       resolve(body as Job);
     };
     xhr.onerror = () => reject(failure('Connection to the server lost'));
@@ -57,23 +64,45 @@ export function describe(job: Pick<Job, 'status' | 'position' | 'progress'>, lab
 export async function postRun(form: FormData, progress: (text: string) => void, single = false,
   { label, signal }: { label?: (node: number) => string; signal?: AbortSignal } = {}): Promise<RunResult> {
   let job = await upload(form, progress, single);
-  const remove = () => fetch(job.url, { method: 'DELETE', keepalive: true }).catch(() => undefined);
+  const url = cloudUrl(job.url), credentials: RequestCredentials = CLOUD ? 'include' : 'same-origin';
+  const remove = () => fetch(url, { method: 'DELETE', keepalive: true, credentials }).catch(() => undefined);
   try {
     while (job.status === 'queued' || job.status === 'running') {
       progress(describe(job, label));
       if (signal?.aborted) throw failure('Cancelled');
       await sleep(POLL_MS);
-      const res = await fetch(job.url, { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store', credentials });
       if (!res.ok) throw failure('The job was lost on the server (' + res.status + ')');
       job = await res.json();
     }
     if (job.status === 'failed') throw failure(job.error || 'The job failed', job.node ?? undefined);
     if (job.status !== 'done' || !job.result) throw failure('The job was cancelled');
     progress('Downloading…');
-    const res = await fetch(job.url + '/result', { cache: 'no-store' });
+    const res = await fetch(url + '/result', { cache: 'no-store', credentials });
     if (!res.ok) throw failure('Could not download the result (' + res.status + ')');
     return { blob: await res.blob(), name: job.result.name, count: job.result.count, report: job.result.report };
   } finally {
     remove();
   }
+}
+
+/** Whether a workflow sent as this form runs in Forkframe Cloud (the site) rather than in the browser. */
+export function runsInCloud(form: FormData) {
+  if (!SITE) return false;
+  try {
+    return !!serverStep(JSON.parse(String(form.get('graph'))) as Graph);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Run a workflow where it can run. On a Forkframe server: there. On the site: in the browser when
+ * every step can, otherwise all of it in Forkframe Cloud (it needs an account and counts its minutes).
+ */
+export async function runWorkflow(form: FormData, progress: (text: string) => void, single = false,
+  options: { label?: (node: number) => string; signal?: AbortSignal } = {}): Promise<RunResult> {
+  if (SITE && !runsInCloud(form)) return (await import('../local/run')).localRun(form, progress, single, options);
+  if (SITE) progress('Uploading to Forkframe Cloud…');
+  return postRun(form, progress, single, options);
 }

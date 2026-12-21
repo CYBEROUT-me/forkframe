@@ -3,9 +3,10 @@
  * the way the server will process it, and draw what arrives there.
  */
 import { accepts, kinds, mediaLabels, takes } from '../graph/catalog';
-import { detached, find, imageStep, path, rootOf } from '../graph/model';
+import { detached, find, imageStep, path, rootOf, starters } from '../graph/model';
 import type { GraphNode, ImageJobStep, Media } from '../graph/types';
 import { execute, measure, paint, sizeAfter, type Picture } from '../render/canvas';
+import { SAMPLES } from './samples';
 import { frameFor, itemFor, pageFor, slotOf, useEditor } from './store';
 
 const get = useEditor.getState;
@@ -110,7 +111,8 @@ export function describe(n: GraphNode): string {
   if (n.type === 'src') {
     const batch = get().batches[slotOf(n)], item = itemFor(n);
     if (batch?.files.length) return batch.files.length > 1 ? batch.files.length + ' files · ' + item?.name : item?.name ?? '';
-    return n.id ? 'Choose files' : 'Sample · Orbit.png';
+    const s = get(), own = s.starter && g.name === starters[s.starter].name ? SAMPLES[s.starter] : '';
+    return n.id ? 'Choose files' : 'Sample · ' + (own || 'Orbit.png');
   }
   if (detached(n, g)) return 'Not connected · drag from a card to connect';
   if (n.type === 'gate') return n.rule === 'type' ? mediaLabels[n.media!] + '?' : rules[n.rule!] + (n.rule === 'width' ? n.limit : '');

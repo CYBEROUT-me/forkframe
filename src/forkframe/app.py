@@ -8,17 +8,20 @@ import subprocess
 import tempfile
 import zipfile
 from contextlib import asynccontextmanager
+from html import escape
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
-from . import audit, config, jobs, store
+from . import alerts, audit, backup, config, jobs, sandbox, store
+from .headers import SecurityHeaders
 from .graph import Invalid, validate
 from .ops import files, media
 from .ops.images import render
@@ -26,6 +29,21 @@ from .ops.images import render
 # Built by `npm run build` in frontend/ (see README). Not stored in git.
 STATIC = Path(__file__).with_name('static')
 HTML = 'text/html; charset=utf-8'
+# Unknown pages, for browsers; the API and machines keep their JSON 404.
+NOT_FOUND = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not found · Forkframe</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>:root{--bg:#f3f1ec;--text:#24221e;--muted:#6b675e;--accent:#c23f1b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#151412;--text:#ebe7de;--muted:#a39d91;--accent:#ef6a40}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(680px,90%);margin:56px auto 80px}h1{font:500 38px/1.2 ui-serif,Georgia,serif;letter-spacing:-.01em;margin:0 0 8px}
+p{color:var(--muted)}.lead{font-size:19px;color:var(--text)}a{color:var(--accent)}</style>
+<main><h1>Not here</h1><p class="lead">This page does not exist.</p><p><a href="{home}">Go to the Forkframe home page</a></p></main></html>'''
+MACHINE_PATHS = ('/api/', '/workspace/', '/webhooks/')
+
+
+def wants_page(request):
+    """A browser asking for a page, not the API or a script."""
+    return 'text/html' in request.headers.get('Accept', '') and not request.url.path.startswith(MACHINE_PATHS)
 
 
 def load_edition():
@@ -114,9 +132,10 @@ def page(path):
 
 
 def client_ip(request):
-    """The caller's address; behind a proxy (FORKFRAME_TRUST_PROXY) the first X-Forwarded-For entry."""
+    """The caller's address. Behind a proxy (FORKFRAME_TRUST_PROXY) the last X-Forwarded-For entry:
+    the one the proxy added. Earlier entries come from the caller, who can write anything there."""
     if config.TRUST_PROXY:
-        forwarded = request.headers.get('X-Forwarded-For', '').split(',')[0].strip()
+        forwarded = request.headers.get('X-Forwarded-For', '').split(',')[-1].strip()
         if forwarded:
             return forwarded[:64]
     return request.client.host if request.client else ''
@@ -152,10 +171,14 @@ def ended(job):
 
 def create_app():
     organization = None
+    cloud = None
     if EE:
         EE.setup()  # license, single sign-on, database; RuntimeError for bad settings
         organization = EE.org if EE.org.active() else None
+        cloud = EE.cloud if EE.cloud.ON else None  # the hosted service: accounts, plans, minutes
     listeners = [ended]  # editions add more: webhooks, automations
+    if cloud:
+        listeners.append(cloud.job_ended)
 
     def job_ended(job):
         for listener in listeners:
@@ -164,6 +187,9 @@ def create_app():
             except Exception:  # one broken listener must not hide the job from the others
                 pass
 
+    sandbox.protect_server()  # job processes may not read this one's environment or memory
+    if cloud:
+        print(sandbox.describe(), flush=True)
     queue = jobs.Queue(on_end=job_ended)
 
     @asynccontextmanager
@@ -176,9 +202,18 @@ def create_app():
         queue.stop()  # end running jobs and remove every job folder
 
     app = FastAPI(title='Forkframe', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app.add_middleware(SecurityHeaders, https=config.ORIGIN.startswith('https://'),
+                       head_paths=('/', '/healthz', '/start', '/dashboard', '/index.html'))
     app.state.queue = queue
     app.state.job_listeners = listeners
+    # Unhandled errors answer 500 and, on Forkframe Cloud with FORKFRAME_ALERT_EMAIL, email the owner.
+    alerts.install(app, alerts.Alerts(cloud.alert_sender() if cloud else None,
+                                      service='Forkframe Cloud' if cloud else 'Forkframe',
+                                      host=urlsplit(config.ORIGIN).hostname or ''))
     app.state.starters, app.state.stoppers = [], []
+    # The database to back up (backup.py): always in Cloud, on a self-hosted server with FORKFRAME_BACKUP=1.
+    # Only the serve command starts the thread (cli.main), so apps made by tests never write or upload backups.
+    app.state.backup = config.DB if backup.wanted('FORKFRAME', bool(cloud)) else None
 
     @app.exception_handler(Fail)
     async def failed(request, exc):
@@ -187,6 +222,13 @@ def create_app():
     @app.exception_handler(Refused)
     async def refused(request, exc):
         return JSONResponse({'error': str(exc), 'node': exc.node}, status_code=400)
+
+    @app.exception_handler(404)
+    async def not_found(request, exc):
+        if not wants_page(request):
+            return await http_exception_handler(request, exc)
+        home = config.SITE_ORIGIN + '/' if cloud else '/start'
+        return Response(NOT_FOUND.replace('{home}', escape(home)), status_code=404, media_type=HTML)
 
     @app.middleware('http')
     async def access(request, call_next):
@@ -197,6 +239,8 @@ def create_app():
         authorization = request.headers.get('Authorization', '')
         path = request.url.path
         request.state.role = None
+        if cloud and path.startswith('/api/'):
+            return await cloud_access(request, call_next)
         if authorization.startswith('Bearer '):
             name = await run_in_threadpool(store.check_key, authorization[7:].strip())
             if name is None:
@@ -219,6 +263,43 @@ def create_app():
             request.state.role = user['role']
         return await call_next(request)
 
+    async def cloud_access(request, call_next):
+        """Forkframe Cloud: every API call needs a signed-in account; previews count their minutes."""
+        path = request.url.path
+        if request.headers.get('Authorization', '').startswith('Bearer '):
+            return JSONResponse({'error': 'API keys are not available in Forkframe Cloud yet.'}, status_code=401)
+        if path.startswith('/api/v2/workflows'):
+            return JSONResponse({'error': 'Saved workflows live in your Forkframe Cloud projects.'}, status_code=404)
+        user = await run_in_threadpool(cloud.user_for, request.headers.get('Cookie', ''))
+        if user is None:
+            return JSONResponse({'error': 'Sign in to Forkframe Cloud to run this.', 'signin': True}, status_code=401)
+        request.state.caller = f"user:{user['id']}"
+        request.state.actor = user['email']
+        request.state.cloud_user = user
+        if not path.startswith('/api/v1/'):
+            return await call_next(request)
+        try:
+            size = int(request.headers.get('Content-Length') or 0)
+            cloud.admit(user, size, 0, preview=True)
+        except cloud.Refusal as exc:
+            return JSONResponse({'error': exc.args[1]}, status_code=exc.args[0])
+        started = asyncio.get_running_loop().time()
+        try:
+            return await call_next(request)
+        finally:
+            await run_in_threadpool(cloud.record, user['id'], asyncio.get_running_loop().time() - started, 0)
+
+    def admit(request):
+        """The queue's limits for this caller's next job (Forkframe Cloud); Fail when it may not run."""
+        user = getattr(request.state, 'cloud_user', None)
+        if not cloud or user is None:
+            return {}
+        size = request.headers.get('Content-Length', '')
+        try:
+            return cloud.admit(user, int(size) if size.isdigit() else 0, queue.active(request.state.caller))
+        except cloud.Refusal as exc:
+            raise Fail(exc.args[0], exc.args[1])
+
     @app.get('/healthz')
     def health():
         return {'ok': True, 'app': 'forkframe', 'edition': EDITION}
@@ -226,16 +307,27 @@ def create_app():
     @app.get('/')
     @app.get('/index.html')
     def editor():
+        # Forkframe Cloud has no pages of its own but the dashboard: the editor is the website's.
+        if cloud:
+            return RedirectResponse(config.SITE_ORIGIN + '/editor', status_code=302)
         return page(STATIC / 'editor.html')
 
     @app.get('/start')
     def start():
+        if cloud:
+            return RedirectResponse(config.SITE_ORIGIN + '/', status_code=302)
         return page(STATIC / 'start.html')
 
     # Quick convert became quick actions on the home page.
     @app.get('/media')
     def quick_convert():
         return RedirectResponse('/start', status_code=301)
+
+    # Tab and home-screen icons (frontend/public), here and on Forkframe Cloud.
+    def icon_file(path):
+        return lambda: FileResponse(path, headers={'Cache-Control': 'public, max-age=86400'})
+    for icon in ('favicon.ico', 'favicon.svg', 'apple-touch-icon.png'):
+        app.add_api_route('/' + icon, icon_file(STATIC / icon), methods=['GET', 'HEAD'], include_in_schema=False)
 
     # Hashed file names: browsers may keep them for a year.
     app.mount('/assets', StaticFiles(directory=STATIC / 'assets', check_dir=False), name='assets')
@@ -293,11 +385,12 @@ def create_app():
             shutil.rmtree(folder, ignore_errors=True)
             raise
 
-    def enqueue(request, folder, graph, sources, label=''):
+    def enqueue(request, folder, graph, sources, label='', limits=None):
         label = label or str(graph.get('name') or 'Workflow')[:80]
         try:
             job = queue.submit(folder, graph, sources, request.query_params.get('single') == '1',
-                               getattr(request.state, 'caller', 'browser'), actor(request), client_ip(request), label)
+                               getattr(request.state, 'caller', 'browser'), actor(request), client_ip(request), label,
+                               **(limits or {}))
         except jobs.Busy:
             shutil.rmtree(folder, ignore_errors=True)
             raise Fail(503, 'The queue is full. Try again in a minute.')
@@ -335,7 +428,8 @@ def create_app():
         return job
 
     async def run_and_wait(request, graph=None, label=''):
-        job = enqueue(request, *await upload(request, graph), label=label)
+        limits = admit(request)
+        job = enqueue(request, *await upload(request, graph), label=label, limits=limits)
         if await wait(request, job) is None:
             return Response(status_code=499)
         return outcome(job, BackgroundTask(queue.forget, job))
@@ -346,7 +440,8 @@ def create_app():
 
     @app.post('/api/v2/jobs')
     async def create_job(request: Request):
-        return status(enqueue(request, *await upload(request)), 202)
+        limits = admit(request)
+        return status(enqueue(request, *await upload(request), limits=limits), 202)
 
     def find_job(request, job_id):
         """A job made with an API key or by a signed-in member is visible to that caller only."""
@@ -481,5 +576,22 @@ def create_app():
 
     if EE:
         EE.mount(app, page, client_ip)
+
+    if config.SITE_ORIGIN:
+        @app.middleware('http')
+        async def site_calls(request, call_next):
+            """The website (FORKFRAME_SITE) calls this server from its own origin, with cookies.
+            Added last, so it answers preflights before any other check and marks every answer."""
+            if request.headers.get('Origin') != config.SITE_ORIGIN:
+                return await call_next(request)
+            allow = {'Access-Control-Allow-Origin': config.SITE_ORIGIN, 'Access-Control-Allow-Credentials': 'true', 'Vary': 'Origin'}
+            if request.method == 'OPTIONS':
+                return Response(status_code=204, headers={
+                    **allow, 'Access-Control-Allow-Methods': 'GET, POST, DELETE',
+                    'Access-Control-Allow-Headers': 'Content-Type, X-Forkframe, X-Recipe', 'Access-Control-Max-Age': '600'})
+            response = await call_next(request)
+            response.headers.update(allow)
+            response.headers['Access-Control-Expose-Headers'] = 'Content-Disposition, Location, X-Forkframe-Report, X-Forkframe-Count'
+            return response
 
     return app

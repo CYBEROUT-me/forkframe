@@ -27,7 +27,7 @@ Create a local account, then New project. Save project records the graph under t
 
 Run history shows up to 100 recent exports from saved projects, including failures, duration and output bytes. A successful run means the browser received the result. Interrupted tabs can leave running entries. Guest exports, home page actions and standalone API calls are excluded. Project deletion removes its history.
 
-Accounts, projects and run history belong to the paid workspace (forkframe_ee) and are hidden in the community edition. SQLite uses ~/.forkframe/forkframe.sqlite3, the Railway volume or the FORKFRAME_DB environment path. Keep the database private and back it up with the server stopped. It stores accounts, salted scrypt hashes, hashed session tokens, graph settings and run metadata. Sessions expire after seven days. No email verification, password recovery, hosted file storage or public deployment is configured. Run uv run pytest tests/test_accounts.py with the Playwright dependencies described below.
+Accounts, projects and run history belong to the paid workspace (forkframe_ee) and are hidden in the community edition. SQLite uses ~/.forkframe/forkframe.sqlite3, the Railway volume or the FORKFRAME_DB environment path. Keep the database private. Back it up with the server stopped, or set FORKFRAME_BACKUP=1 for daily snapshots (see Server settings). It stores accounts, salted scrypt hashes, hashed session tokens, graph settings and run metadata. Sessions expire after seven days. No email verification, password recovery, hosted file storage or public deployment is configured. Run uv run pytest tests/test_accounts.py with the Playwright dependencies described below.
 
 ## Organization servers (Business edition)
 
@@ -218,6 +218,8 @@ Create a key on the server with forkframe key add NAME. It is printed once; the 
 | FORKFRAME_JOBS_DIR | system temp | where job folders are made |
 | FORKFRAME_UPLOAD_MB | 512 | largest upload of one run |
 | FORKFRAME_DB | ~/.forkframe/forkframe.sqlite3 | API keys, saved workflows, workspace |
+| FORKFRAME_BACKUP | off | 1: a daily gzipped snapshot of the database in a backups folder next to it, the newest 7 kept (first one 5 minutes after start) |
+| FORKFRAME_BACKUP_S3_ENDPOINT, _BUCKET, _KEY_ID, _SECRET | none | with backups on, also upload each snapshot to S3-compatible storage such as Cloudflare R2 (https://<account>.r2.cloudflarestorage.com) |
 
 The older single-file endpoints stay for scripts: /api/v1/run (one image, X-Recipe list of outputs, ZIP), /api/v1/convert (one image, one output) and /api/v1/media (one video or audio file).
 

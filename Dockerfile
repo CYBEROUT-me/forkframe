@@ -25,10 +25,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg gosu gho
         fonts-crosextra-caladea; fi \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --no-create-home --uid 10001 --shell /usr/sbin/nologin forkframe
-COPY pyproject.toml README.md ./
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+COPY pyproject.toml README.md uv.lock ./
+# Exactly the package versions in uv.lock (with hashes), then Forkframe itself.
+RUN uv export --frozen --no-dev --no-emit-project -o /tmp/locked.txt \
+    && python -m pip install --no-cache-dir --require-hashes -r /tmp/locked.txt \
+    && rm /tmp/locked.txt
 COPY src ./src
 COPY --from=web /app/src/forkframe/static ./src/forkframe/static
-RUN python -m pip install --no-cache-dir . \
+RUN python -m pip install --no-cache-dir --no-deps . \
     && if [ "$EDITION" = community ]; then rm -rf "$(python -c 'import forkframe_ee, os; print(os.path.dirname(forkframe_ee.__file__))')"; fi \
     && rm -rf /app/src
 EXPOSE 8080

@@ -1,6 +1,8 @@
 import { useState, type Ref } from 'react';
 import { aliases, kinds, library, libraryName, takes } from '../graph/catalog';
 import type { NodeType } from '../graph/types';
+import { runsInBrowser } from '../local/support';
+import { SITE } from '../shared/site';
 import { Icon } from '../shared/ui';
 import { add, requestFit, useEditor } from './store';
 
@@ -58,6 +60,7 @@ export function Library({ search }: { search: Ref<HTMLInputElement> }) {
                 onDragEnd={() => useEditor.setState({ dragging: null, dropTarget: null })}
               >
                 <i><Icon type={t} /></i>{libraryName(t)}
+                {SITE && !runsInBrowser({ type: t, fmt: 'png' }) && <em className="where" title="Runs in Forkframe Cloud · free account, 20 minutes a month">Cloud</em>}
               </button>
             ))}
           </div>

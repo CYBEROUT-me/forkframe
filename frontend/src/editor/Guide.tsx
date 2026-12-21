@@ -4,7 +4,7 @@ import { Icon } from '../shared/ui';
 import { ui } from './icons';
 import { describe } from './preview';
 import { exportProject } from './run';
-import { hideGuide, outputs, select, showGuide, useEditor } from './store';
+import { hideGuide, outputs, select, showGuide, takeSample, useEditor, where } from './store';
 
 const titles = ['1 / 3 · Source', '2 / 3 · Review', '3 / 3 · Export', 'Done'];
 
@@ -25,8 +25,8 @@ export function Guide({ onPick }: { onPick: () => void }) {
     example || 'Drop any files — images, video, audio, PDF or ZIP — or use the sample image.',
     'Select a card to change its settings. Each card shows what happens to the current file.',
     !count ? 'Add an output node before exporting.'
-      : 'The server runs every file through the workflow. Cards skip files they cannot take. '
-        + (files ? 'Your originals stay unchanged.' : 'Using the sample image.'),
+      : 'Every file runs through the workflow ' + where() + '. Cards skip files they cannot take. '
+        + (files ? 'Your originals stay unchanged.' : 'Using the sample.'),
     'Download started. The files are listed under the canvas. Choose new files to reuse these settings; Save JSON keeps your workflow.',
   ];
 
@@ -36,7 +36,7 @@ export function Guide({ onPick }: { onPick: () => void }) {
       {step !== 0 && step !== 3 && <button id="guideBack" onClick={() => showGuide(step - 1)}>Back</button>}
       {(step === 0 || step === 3) && <button id="guidePick" onClick={onPick}>{step === 3 ? 'Choose new files' : 'Choose files'}</button>}
       {step !== 3 && <button className="primary" id="guideNext" disabled={step === 2 && !count}
-        onClick={() => (step === 2 ? void exportProject() : showGuide(step + 1))}>
+        onClick={() => (step === 2 ? void exportProject() : step === 0 && !files ? void takeSample() : showGuide(step + 1))}>
         {[files ? 'Review' : 'Use the sample', 'Continue', 'Export'][step]}
       </button>}
       <button id="guideDismiss" className="icon" aria-label="Close guide" title="Close guide" onClick={hideGuide}><Icon path={ui.close} /></button>

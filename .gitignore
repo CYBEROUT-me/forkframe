@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 *.log
 *.zip
+!frontend/src/editor/samples/*.zip
 *.sqlite*
 *.db
 *.db-*
@@ -18,3 +19,5 @@ data/
 archive/
 node_modules/
 src/forkframe/static/
+frontend/dist-site/
+.wrangler/

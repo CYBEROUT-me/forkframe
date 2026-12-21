@@ -5,9 +5,11 @@ import './start.css';
 import { fileMedia, uploadable } from '../editor/files';
 import { download } from '../shared/api';
 import { giveHandoff } from '../shared/handoff';
-import { postRun } from '../shared/run';
+import { runWorkflow } from '../shared/run';
+import { LINKS, PATHS, SITE } from '../shared/site';
 import { Icon } from '../shared/ui';
-import { actionsFor, grouped, initialValues, type Action, type FileInfo, type Values } from './actions';
+import { actions, actionsFor, grouped, initialValues, type Action, type FileInfo, type Values } from './actions';
+import { serverStep } from '../local/support';
 import { formatLabel, kb } from './format';
 import { addRecent, clearRecent, loadRecent, type Recent } from './history';
 import { inspect, type Facts } from './inspect';
@@ -19,6 +21,8 @@ import { adjustSteps, imagePlan, noAdjust, withSteps, type Adjust } from './live
 import { LiveImage, PagePicker, Timeline } from './Stage';
 import { RecentRuns } from './Recent';
 import { TopBar } from '../shared/TopBar';
+import { reportable } from '../shared/report';
+import { MacTeaser } from './Mac';
 
 const groups = {
   Images: ['#8a72c9', 'M3 4H21V20H3Z M3 17L9 11L13 15L16 12L21 17 M15 8h1'],
@@ -63,6 +67,15 @@ const presets: [string, Group, string, string, string][] = [
   ['extract', 'Files', 'Extract a ZIP', 'Unpack one level and collect the files in a flat folder.', 'ZIP archive'],
 ];
 
+/**
+ * On a task page of the site, such as /merge-pdf (site/tasks.mjs, built by site/finish.mjs):
+ * the action it is about, its settings and its own words. Null on the home page.
+ */
+type TaskPage = { action: string; values?: Values; h1: string; lead: string; drop: string };
+const task: TaskPage | null = (() => {
+  try { return JSON.parse(document.getElementById('task')?.textContent || 'null'); } catch { return null; }
+})();
+
 type Ran = Parameters<typeof addRecent>[0];
 /** A quick action to use again, from the Recent list. */
 export type Pending = { actionId: string; values?: Values; title: string };
@@ -78,6 +91,8 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
   const [chosenId, setChosenId] = useState('');
   const [values, setValues] = useState<Values>({});
   const [status, setStatus] = useState('');
+  /** The error of the last run, while the status still shows it. */
+  const [failed, setFailed] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const stopper = useRef<AbortController | null>(null);
@@ -135,9 +150,12 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
     const wanted = pending && available.find((a) => a.id === pending.actionId);
     if (wanted) { choose(wanted, pending!.values); onPending(null); return; }
     if (!chosen) {
-      const first = grouped(available)[0]?.[1][0] ?? null;
-      choose(first);
+      // A task page's own action comes first when it fits the files.
+      const own = task && available.find((a) => a.id === task.action);
+      const first = own ?? grouped(available)[0]?.[1][0] ?? null;
+      choose(first, own ? task!.values : undefined);
       if (!first) setStatus('No quick action fits this mix of files. Open the editor to build a workflow.');
+      else if (task && !own) setStatus(`“${actions.find((a) => a.id === task.action)?.title}” does not fit these files, so another action is chosen.`);
       return;
     }
     setValues((v) => {
@@ -231,6 +249,9 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
   const allImages = files.length > 0 && files.every((f) => fileMedia(f) === 'image');
   const fullGraph = (a: Action, v: Values) => withSteps(a.graph(v, types), allImages ? adjustSteps(adjust) : []);
   const graph = () => fullGraph(chosen!, values);
+  // On forkframe.app files never leave the browser: actions that need server tools are marked.
+  const needsServer = (a: Action, v: Values) => SITE && !!serverStep(a.graph(v, types));
+  const marked = useMemo(() => new Set(available.filter((a) => needsServer(a, initialValues(a))).map((a) => a.id)), [available]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownFile = files[shown] as File | undefined;
   const shownMedia = shownFile ? fileMedia(shownFile) : null;
   const plan = chosen && allImages ? imagePlan(fullGraph(chosen, values)) : null;
@@ -249,12 +270,13 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
       const u = await uploadable(shownFile);
       form.append('files', u, u.name);
       stopper.current = new AbortController();
-      const r = await postRun(form, setStatus, true, { signal: stopper.current.signal });
+      const r = await runWorkflow(form, setStatus, true, { signal: stopper.current.signal });
       setStatus('Tried on ' + shownFile.name + '. Run applies it to ' + (files.length === 1 ? 'the file' : 'all ' + files.length + ' files') + '.');
       setOutcome({ blob: r.blob, name: r.name, count: r.count, action: chosen.title, inputs: [shownFile], elapsed: performance.now() - began, preview: true });
       setTimeout(() => resultBox.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
     } catch (e) {
       setStatus((e as Error).message);
+      setFailed(SITE && reportable(e) ? (e as Error).message : '');
     } finally {
       stopper.current = null;
       setBusy(false);
@@ -272,7 +294,7 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
     try {
       for (const f of files) { const u = await uploadable(f); form.append('files', u, u.name); }
       stopper.current = new AbortController();
-      const r = await postRun(form, setStatus, true, { signal: stopper.current.signal });
+      const r = await runWorkflow(form, setStatus, true, { signal: stopper.current.signal });
       const url = URL.createObjectURL(r.blob);
       setResult({ url, name: r.name });
       if (auto) download(r.blob, r.name);
@@ -288,6 +310,7 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
       });
     } catch (e) {
       setStatus((e as Error).message);
+      setFailed(SITE && reportable(e) ? (e as Error).message : '');
     } finally {
       stopper.current = null;
       setBusy(false);
@@ -337,7 +360,7 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
     if (!chosen) return;
     try {
       await giveHandoff({ graph: graph(), files });
-      location.href = '/#handoff';
+      location.href = PATHS.editor + '#handoff';
     } catch {
       setStatus('Your browser blocked local storage. Open the editor and add the files there.');
     }
@@ -354,14 +377,14 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
       {over && <div id="dropOverlay" aria-hidden="true"><div><b>{files.length ? 'Drop to add to your ' + (files.length === 1 ? 'file' : files.length + ' files') : 'Drop your files'}</b><small>Files and whole folders</small></div></div>}
       {!files.length && <>
         <div id="intro">
-          <h1>A quiet workbench <em>for your files.</em></h1>
-          <p>Drop images, video, audio, PDFs, tables or archives. Look inside, adjust with a live preview, then convert, trim, merge or clean them, and keep going from the result.</p>
+          <h1>{task ? task.h1 : <>A quiet workbench <em>for your files.</em></>}</h1>
+          <p>{task ? task.lead : 'Drop images, video, audio, PDFs, tables or archives. Look inside, adjust with a live preview, then convert, trim, merge or clean them, and keep going from the result.'}</p>
         </div>
         <div id="workspace" className="empty">
           <div id="look">
             <button id="drop" onClick={() => input.current!.click()}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3 M7 8L12 3L17 8 M4 14V20H20V14" /></svg>
-              <b>Drop files or folders here</b>
+              <b>{task?.drop ?? 'Drop files or folders here'}</b>
               <small>or click to choose · paste with <kbd>{modKey}</kbd> <kbd>V</kbd></small>
               <small className="limits">Up to {MAX_FILES} files and 512 MiB at once</small>
             </button>
@@ -377,9 +400,11 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
             <div className="row">
               <button className="btn primary" id="quickPick" onClick={() => input.current!.click()}>Choose files</button>
               <button className="btn" id="quickFolder" onClick={() => folder.current!.click()}>Choose a folder</button>
-              <a href="/" className="link">Open the editor ↗</a>
+              <a href={PATHS.editor} className="link">Open the editor ↗</a>
             </div>
-            <small className="note">Previews are made in your browser; PDF pages and HEIC photos are drawn by this Forkframe server. Files are processed only when you run an action, and are not kept.</small>
+            {SITE
+              ? <small className="note">Images, PDFs and files are processed in your browser and never uploaded. Actions marked Cloud (video, audio, scans, office files) run in Forkframe Cloud with a free account, which deletes the files after the run. <a href="/privacy">Privacy</a> · <a href="/plans">Plans</a></small>
+              : <small className="note">Previews are made in your browser; PDF pages and HEIC photos are drawn by this Forkframe server. Files are processed only when you run an action, and are not kept.</small>}
           </aside>
         </div>
       </>}
@@ -430,14 +455,14 @@ function QuickTool({ onRan, pending, onPending }: { onRan: (run: Ran) => void; p
         </div>
         <div id="ops" ref={panel}>
           <h2>What now?</h2>
-          {chosen && <Panel action={chosen} values={values} onValues={setValues} busy={busy} progress={progress} status={status} done={done}
+          {chosen && <Panel action={chosen} server={needsServer(chosen, values)} values={values} onValues={setValues} busy={busy} progress={progress} status={status} done={done}
             resultLink={result ?? undefined} onRun={() => (busy ? stopper.current?.abort() : void run())} onEdit={() => void edit()}
             adjust={allImages ? adjust : undefined} onAdjust={setAdjust} count={files.length}
             imageSize={imageSize} cropping={cropping} onCropping={setCropping}
-            onTry={plan ? undefined : () => void tryIt()} tryName={shownFile?.name} />}
+            onTry={plan ? undefined : () => void tryIt()} tryName={shownFile?.name} failed={!!failed && failed === status && !busy} />}
           {!chosen && <div id="quickStatus" role="status">{status}</div>}
           {available.length > 1 && <h3 className="other">{chosen ? 'Or choose another action' : 'Choose an action'}</h3>}
-          {available.length > 0 && <Chooser list={available} chosen={chosenId} onChoose={(a) => { choose(a); if (matchMedia('(max-width: 860px)').matches) setTimeout(() => panel.current?.querySelector('#fields')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); }} />}
+          {available.length > 0 && <Chooser list={available} marked={marked} chosen={chosenId} onChoose={(a) => { choose(a); if (matchMedia('(max-width: 860px)').matches) setTimeout(() => panel.current?.querySelector('#fields')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); }} />}
         </div>
       </div>}
     </section>
@@ -462,7 +487,7 @@ function Templates() {
       </nav>
       <div id="cards">
         {shown.map(([id, kind, title, desc, output]) => (
-          <a key={id} href={'/#start=' + id} className="recipe" style={{ '--tone': groups[kind][0] } as React.CSSProperties}>
+          <a key={id} href={PATHS.editor + '#start=' + id} className="recipe" style={{ '--tone': groups[kind][0] } as React.CSSProperties}>
             <div className="row"><Icon path={groups[kind][1]} />{kind}<div className="space" />↗</div>
             <h3>{title}</h3><p>{desc}</p><small>{output}</small>
           </a>
@@ -482,9 +507,12 @@ function Start() {
       <QuickTool onRan={(run) => setRecent(addRecent(run))} pending={pending} onPending={setPending} />
       <RecentRuns runs={recent} onClear={() => setRecent(clearRecent())}
         onReuse={(r) => setPending({ actionId: r.actionId!, values: r.values, title: r.action })} />
-      <Templates />
+      {!task && <Templates />}
     </main>
-    <footer>Quick actions and editor workflows run on the same Forkframe engine.<div className="space" /><a href="/">Node editor ↗</a></footer>
+    {SITE && !task && <MacTeaser />}
+    {SITE
+      ? <footer>Runs in your browser · Cloud for video, audio and office files.<div className="space" /><a href="/tools">All tools</a><a href="/plans">Plans</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><a href="/privacy">Privacy</a><a href="/feedback">Feedback</a><a href={LINKS.source} target="_blank" rel="noopener">Source</a><a href={LINKS.business}>Forkframe Business</a><a href={PATHS.editor}>Node editor ↗</a></footer>
+      : <footer>Quick actions and editor workflows run on the same Forkframe engine.<div className="space" /><a href={PATHS.editor}>Node editor ↗</a></footer>}
   </>;
 }
 

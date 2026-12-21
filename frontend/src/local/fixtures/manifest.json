@@ -1,0 +1,1547 @@
+{
+ "cases": [
+  {
+   "extra": null,
+   "h": 12,
+   "input": "noise",
+   "name": "contain-noise-20x20",
+   "offset": 16872,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 20,
+     "type": "size",
+     "w": 20
+    }
+   ],
+   "w": 20
+  },
+  {
+   "extra": null,
+   "h": 37,
+   "input": "noise",
+   "name": "contain-noise-60x60",
+   "offset": 17832,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 60,
+     "type": "size",
+     "w": 60
+    }
+   ],
+   "w": 60
+  },
+  {
+   "extra": null,
+   "h": 1,
+   "input": "noise",
+   "name": "contain-noise-1x1",
+   "offset": 26712,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 1,
+     "type": "size",
+     "w": 1
+    }
+   ],
+   "w": 1
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "contain-noise-37x23",
+   "offset": 26716,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 23,
+     "type": "size",
+     "w": 37
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 7,
+   "input": "noise",
+   "name": "contain-noise-4096x7",
+   "offset": 30120,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 7,
+     "type": "size",
+     "w": 4096
+    }
+   ],
+   "w": 11
+  },
+  {
+   "extra": null,
+   "h": 22,
+   "input": "noise",
+   "name": "contain-noise-36x4096",
+   "offset": 30428,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 4096,
+     "type": "size",
+     "w": 36
+    }
+   ],
+   "w": 36
+  },
+  {
+   "extra": null,
+   "h": 39,
+   "input": "ramp",
+   "name": "contain-ramp-47x39",
+   "offset": 33596,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 39,
+     "type": "size",
+     "w": 47
+    }
+   ],
+   "w": 47
+  },
+  {
+   "extra": null,
+   "h": 8,
+   "input": "ramp",
+   "name": "contain-ramp-9x31",
+   "offset": 40928,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 31,
+     "type": "size",
+     "w": 9
+    }
+   ],
+   "w": 9
+  },
+  {
+   "extra": null,
+   "h": 95,
+   "input": "tall",
+   "name": "contain-tall-30x200",
+   "offset": 41216,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 200,
+     "type": "size",
+     "w": 30
+    }
+   ],
+   "w": 30
+  },
+  {
+   "extra": null,
+   "h": 12,
+   "input": "tall",
+   "name": "contain-tall-7x12",
+   "offset": 52616,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 12,
+     "type": "size",
+     "w": 7
+    }
+   ],
+   "w": 4
+  },
+  {
+   "extra": null,
+   "h": 30,
+   "input": "speck",
+   "name": "contain-speck-50x50",
+   "offset": 52808,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 50,
+     "type": "size",
+     "w": 50
+    }
+   ],
+   "w": 50
+  },
+  {
+   "extra": null,
+   "h": 1,
+   "input": "speck",
+   "name": "contain-speck-2x2",
+   "offset": 58808,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 2,
+     "type": "size",
+     "w": 2
+    }
+   ],
+   "w": 2
+  },
+  {
+   "extra": null,
+   "h": 20,
+   "input": "noise",
+   "name": "cover-noise-20x20",
+   "offset": 58816,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 20,
+     "type": "size",
+     "w": 20
+    }
+   ],
+   "w": 20
+  },
+  {
+   "extra": null,
+   "h": 9,
+   "input": "noise",
+   "name": "cover-noise-50x9",
+   "offset": 60416,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 9,
+     "type": "size",
+     "w": 50
+    }
+   ],
+   "w": 50
+  },
+  {
+   "extra": null,
+   "h": 10,
+   "input": "noise",
+   "name": "cover-noise-37x10",
+   "offset": 62216,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 10,
+     "type": "size",
+     "w": 37
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "cover-noise-10x23",
+   "offset": 63696,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 23,
+     "type": "size",
+     "w": 10
+    }
+   ],
+   "w": 10
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "cover-noise-37x23",
+   "offset": 64616,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 23,
+     "type": "size",
+     "w": 37
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 46,
+   "input": "noise",
+   "name": "cover-noise-74x46",
+   "offset": 68020,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 46,
+     "type": "size",
+     "w": 74
+    }
+   ],
+   "w": 74
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "noise",
+   "name": "cover-noise-3x40",
+   "offset": 81636,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 40,
+     "type": "size",
+     "w": 3
+    }
+   ],
+   "w": 3
+  },
+  {
+   "extra": null,
+   "h": 5,
+   "input": "ramp",
+   "name": "cover-ramp-17x5",
+   "offset": 82116,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 5,
+     "type": "size",
+     "w": 17
+    }
+   ],
+   "w": 17
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "cover-ramp-48x40",
+   "offset": 82456,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 40,
+     "type": "size",
+     "w": 48
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 32,
+   "input": "ramp",
+   "name": "cover-ramp-32x32",
+   "offset": 90136,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 32,
+     "type": "size",
+     "w": 32
+    }
+   ],
+   "w": 32
+  },
+  {
+   "extra": null,
+   "h": 20,
+   "input": "ramp",
+   "name": "cover-ramp-48x20",
+   "offset": 94232,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 20,
+     "type": "size",
+     "w": 48
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 7,
+   "input": "ramp",
+   "name": "cover-ramp-100x7",
+   "offset": 98072,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 7,
+     "type": "size",
+     "w": 100
+    }
+   ],
+   "w": 100
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "tall",
+   "name": "cover-tall-40x40",
+   "offset": 100872,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 40,
+     "type": "size",
+     "w": 40
+    }
+   ],
+   "w": 40
+  },
+  {
+   "extra": null,
+   "h": 1,
+   "input": "tall",
+   "name": "cover-tall-1x1",
+   "offset": 107272,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 1,
+     "type": "size",
+     "w": 1
+    }
+   ],
+   "w": 1
+  },
+  {
+   "extra": null,
+   "h": 5,
+   "input": "tall",
+   "name": "cover-tall-13x5",
+   "offset": 107276,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 5,
+     "type": "size",
+     "w": 13
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 90,
+   "input": "tall",
+   "name": "cover-tall-2x90",
+   "offset": 107536,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 90,
+     "type": "size",
+     "w": 2
+    }
+   ],
+   "w": 2
+  },
+  {
+   "extra": null,
+   "h": 7,
+   "input": "speck",
+   "name": "cover-speck-1x7",
+   "offset": 108256,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 7,
+     "type": "size",
+     "w": 1
+    }
+   ],
+   "w": 1
+  },
+  {
+   "extra": null,
+   "h": 3,
+   "input": "speck",
+   "name": "cover-speck-11x3",
+   "offset": 108284,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 3,
+     "type": "size",
+     "w": 11
+    }
+   ],
+   "w": 11
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "crop-noise-0-0-100-100",
+   "offset": 108416,
+   "steps": [
+    {
+     "h": 100,
+     "left": 0,
+     "top": 0,
+     "type": "crop",
+     "w": 100
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 1,
+   "input": "noise",
+   "name": "crop-noise-99-99-1-1",
+   "offset": 111820,
+   "steps": [
+    {
+     "h": 1,
+     "left": 99,
+     "top": 99,
+     "type": "crop",
+     "w": 1
+    }
+   ],
+   "w": 1
+  },
+  {
+   "extra": null,
+   "h": 14,
+   "input": "noise",
+   "name": "crop-noise-33.3-12.5-50-60.1",
+   "offset": 111824,
+   "steps": [
+    {
+     "h": 60.1,
+     "left": 33.3,
+     "top": 12.5,
+     "type": "crop",
+     "w": 50
+    }
+   ],
+   "w": 19
+  },
+  {
+   "extra": null,
+   "h": 20,
+   "input": "ramp",
+   "name": "crop-ramp-0-50-100-50",
+   "offset": 112888,
+   "steps": [
+    {
+     "h": 50,
+     "left": 0,
+     "top": 50,
+     "type": "crop",
+     "w": 100
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 1,
+   "input": "ramp",
+   "name": "crop-ramp-12.34-0-1-1",
+   "offset": 116728,
+   "steps": [
+    {
+     "h": 1,
+     "left": 12.34,
+     "top": 0,
+     "type": "crop",
+     "w": 1
+    }
+   ],
+   "w": 1
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "tall",
+   "name": "crop-tall-50-2.5-50-97.5",
+   "offset": 116732,
+   "steps": [
+    {
+     "h": 97.5,
+     "left": 50,
+     "top": 2.5,
+     "type": "crop",
+     "w": 50
+    }
+   ],
+   "w": 6
+  },
+  {
+   "extra": null,
+   "h": 37,
+   "input": "noise",
+   "name": "turn-noise",
+   "offset": 117692,
+   "steps": [
+    {
+     "type": "turn"
+    }
+   ],
+   "w": 23
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "flip-noise",
+   "offset": 121096,
+   "steps": [
+    {
+     "type": "flip"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "mono-noise",
+   "offset": 124500,
+   "steps": [
+    {
+     "type": "mono"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "invert-noise",
+   "offset": 127904,
+   "steps": [
+    {
+     "type": "invert"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 13,
+   "input": "tall",
+   "name": "turn-tall",
+   "offset": 131308,
+   "steps": [
+    {
+     "type": "turn"
+    }
+   ],
+   "w": 41
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "flip-tall",
+   "offset": 133440,
+   "steps": [
+    {
+     "type": "flip"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "mono-tall",
+   "offset": 135572,
+   "steps": [
+    {
+     "type": "mono"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "invert-tall",
+   "offset": 137704,
+   "steps": [
+    {
+     "type": "invert"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 37,
+   "input": "noise",
+   "name": "turn3-noise",
+   "offset": 139836,
+   "steps": [
+    {
+     "type": "turn"
+    },
+    {
+     "type": "turn"
+    },
+    {
+     "type": "turn"
+    }
+   ],
+   "w": 23
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "mono-ramp",
+   "offset": 143240,
+   "steps": [
+    {
+     "type": "mono"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "bright-0",
+   "offset": 150920,
+   "steps": [
+    {
+     "amount": 0,
+     "type": "bright"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "bright-37",
+   "offset": 154324,
+   "steps": [
+    {
+     "amount": 37,
+     "type": "bright"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "bright-100",
+   "offset": 157728,
+   "steps": [
+    {
+     "amount": 100,
+     "type": "bright"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "bright-163",
+   "offset": 161132,
+   "steps": [
+    {
+     "amount": 163,
+     "type": "bright"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "bright-200",
+   "offset": 164536,
+   "steps": [
+    {
+     "amount": 200,
+     "type": "bright"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "contrast-0",
+   "offset": 167940,
+   "steps": [
+    {
+     "amount": 0,
+     "type": "contrast"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "contrast-37",
+   "offset": 171344,
+   "steps": [
+    {
+     "amount": 37,
+     "type": "contrast"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "contrast-100",
+   "offset": 174748,
+   "steps": [
+    {
+     "amount": 100,
+     "type": "contrast"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "contrast-163",
+   "offset": 178152,
+   "steps": [
+    {
+     "amount": 163,
+     "type": "contrast"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "contrast-200",
+   "offset": 181556,
+   "steps": [
+    {
+     "amount": 200,
+     "type": "contrast"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sat-0",
+   "offset": 184960,
+   "steps": [
+    {
+     "amount": 0,
+     "type": "sat"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sat-37",
+   "offset": 188364,
+   "steps": [
+    {
+     "amount": 37,
+     "type": "sat"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sat-100",
+   "offset": 191768,
+   "steps": [
+    {
+     "amount": 100,
+     "type": "sat"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sat-163",
+   "offset": 195172,
+   "steps": [
+    {
+     "amount": 163,
+     "type": "sat"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sat-200",
+   "offset": 198576,
+   "steps": [
+    {
+     "amount": 200,
+     "type": "sat"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 6,
+   "input": "ties",
+   "name": "sat-ties-0",
+   "offset": 201980,
+   "steps": [
+    {
+     "amount": 0,
+     "type": "sat"
+    }
+   ],
+   "w": 8
+  },
+  {
+   "extra": null,
+   "h": 6,
+   "input": "ties",
+   "name": "sat-ties-37",
+   "offset": 202172,
+   "steps": [
+    {
+     "amount": 37,
+     "type": "sat"
+    }
+   ],
+   "w": 8
+  },
+  {
+   "extra": null,
+   "h": 6,
+   "input": "ties",
+   "name": "sat-ties-163",
+   "offset": 202364,
+   "steps": [
+    {
+     "amount": 163,
+     "type": "sat"
+    }
+   ],
+   "w": 8
+  },
+  {
+   "extra": null,
+   "h": 6,
+   "input": "ties",
+   "name": "mono-ties",
+   "offset": 202556,
+   "steps": [
+    {
+     "type": "mono"
+    }
+   ],
+   "w": 8
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "sat-ramp-163",
+   "offset": 202748,
+   "steps": [
+    {
+     "amount": 163,
+     "type": "sat"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "contrast-ramp-51",
+   "offset": 210428,
+   "steps": [
+    {
+     "amount": 51,
+     "type": "contrast"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "bg-noise-3366cc",
+   "offset": 218108,
+   "steps": [
+    {
+     "color": "#3366cc",
+     "type": "bg"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "bg-noise-ffffff",
+   "offset": 221512,
+   "steps": [
+    {
+     "color": "#ffffff",
+     "type": "bg"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "bg-ramp-000000",
+   "offset": 224916,
+   "steps": [
+    {
+     "color": "#000000",
+     "type": "bg"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "bg-ramp-a1b2c3",
+   "offset": 232596,
+   "steps": [
+    {
+     "color": "#a1b2c3",
+     "type": "bg"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "blur-noise-1",
+   "offset": 240276,
+   "steps": [
+    {
+     "radius": 1,
+     "type": "blur"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "blur-noise-3",
+   "offset": 243680,
+   "steps": [
+    {
+     "radius": 3,
+     "type": "blur"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "blur-noise-10",
+   "offset": 247084,
+   "steps": [
+    {
+     "radius": 10,
+     "type": "blur"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "blur-noise-40",
+   "offset": 250488,
+   "steps": [
+    {
+     "radius": 40,
+     "type": "blur"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "blur-ramp-3",
+   "offset": 253892,
+   "steps": [
+    {
+     "radius": 3,
+     "type": "blur"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "blur-ramp-17",
+   "offset": 261572,
+   "steps": [
+    {
+     "radius": 17,
+     "type": "blur"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "blur-tall-2",
+   "offset": 269252,
+   "steps": [
+    {
+     "radius": 2,
+     "type": "blur"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "blur-tall-40",
+   "offset": 271384,
+   "steps": [
+    {
+     "radius": 40,
+     "type": "blur"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 3,
+   "input": "speck",
+   "name": "blur-speck-1",
+   "offset": 273516,
+   "steps": [
+    {
+     "radius": 1,
+     "type": "blur"
+    }
+   ],
+   "w": 5
+  },
+  {
+   "extra": null,
+   "h": 3,
+   "input": "speck",
+   "name": "blur-speck-100",
+   "offset": 273576,
+   "steps": [
+    {
+     "radius": 100,
+     "type": "blur"
+    }
+   ],
+   "w": 5
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sharpen-noise-0",
+   "offset": 273636,
+   "steps": [
+    {
+     "amount": 0,
+     "type": "sharpen"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sharpen-noise-50",
+   "offset": 277040,
+   "steps": [
+    {
+     "amount": 50,
+     "type": "sharpen"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 23,
+   "input": "noise",
+   "name": "sharpen-noise-200",
+   "offset": 280444,
+   "steps": [
+    {
+     "amount": 200,
+     "type": "sharpen"
+    }
+   ],
+   "w": 37
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "sharpen-ramp-0",
+   "offset": 283848,
+   "steps": [
+    {
+     "amount": 0,
+     "type": "sharpen"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "sharpen-ramp-50",
+   "offset": 291528,
+   "steps": [
+    {
+     "amount": 50,
+     "type": "sharpen"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 40,
+   "input": "ramp",
+   "name": "sharpen-ramp-200",
+   "offset": 299208,
+   "steps": [
+    {
+     "amount": 200,
+     "type": "sharpen"
+    }
+   ],
+   "w": 48
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "sharpen-tall-0",
+   "offset": 306888,
+   "steps": [
+    {
+     "amount": 0,
+     "type": "sharpen"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "sharpen-tall-50",
+   "offset": 309020,
+   "steps": [
+    {
+     "amount": 50,
+     "type": "sharpen"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 41,
+   "input": "tall",
+   "name": "sharpen-tall-200",
+   "offset": 311152,
+   "steps": [
+    {
+     "amount": 200,
+     "type": "sharpen"
+    }
+   ],
+   "w": 13
+  },
+  {
+   "extra": null,
+   "h": 3,
+   "input": "speck",
+   "name": "sharpen-speck-150",
+   "offset": 313284,
+   "steps": [
+    {
+     "amount": 150,
+     "type": "sharpen"
+    }
+   ],
+   "w": 5
+  },
+  {
+   "extra": null,
+   "h": 17,
+   "input": "ramp",
+   "name": "chain-crop-cover-sharpen-bg",
+   "offset": 313344,
+   "steps": [
+    {
+     "h": 70,
+     "left": 10,
+     "top": 5,
+     "type": "crop",
+     "w": 80
+    },
+    {
+     "fit": "cover",
+     "h": 17,
+     "type": "size",
+     "w": 23
+    },
+    {
+     "amount": 120,
+     "type": "sharpen"
+    },
+    {
+     "color": "#204060",
+     "type": "bg"
+    }
+   ],
+   "w": 23
+  },
+  {
+   "extra": null,
+   "h": 37,
+   "input": "noise",
+   "name": "chain-turn-blur-mono-contrast",
+   "offset": 314908,
+   "steps": [
+    {
+     "type": "turn"
+    },
+    {
+     "radius": 2,
+     "type": "blur"
+    },
+    {
+     "type": "mono"
+    },
+    {
+     "amount": 140,
+     "type": "contrast"
+    }
+   ],
+   "w": 23
+  },
+  {
+   "extra": null,
+   "h": 60,
+   "input": "tall",
+   "name": "chain-contain-sat-flip-bright",
+   "offset": 318312,
+   "steps": [
+    {
+     "fit": "contain",
+     "h": 60,
+     "type": "size",
+     "w": 25
+    },
+    {
+     "amount": 180,
+     "type": "sat"
+    },
+    {
+     "type": "flip"
+    },
+    {
+     "amount": 90,
+     "type": "bright"
+    }
+   ],
+   "w": 19
+  },
+  {
+   "extra": null,
+   "h": 19,
+   "input": "noise",
+   "name": "chain-cover-cover",
+   "offset": 322872,
+   "steps": [
+    {
+     "fit": "cover",
+     "h": 30,
+     "type": "size",
+     "w": 30
+    },
+    {
+     "fit": "cover",
+     "h": 19,
+     "type": "size",
+     "w": 11
+    },
+    {
+     "type": "invert"
+    }
+   ],
+   "w": 11
+  },
+  {
+   "extra": "jpeg",
+   "h": 23,
+   "input": "noise",
+   "name": "jpeg-noise",
+   "offset": 323708,
+   "steps": [],
+   "w": 37
+  },
+  {
+   "extra": "jpeg",
+   "h": 40,
+   "input": "ramp",
+   "name": "jpeg-ramp",
+   "offset": 327112,
+   "steps": [],
+   "w": 48
+  },
+  {
+   "extra": "jpeg",
+   "h": 12,
+   "input": "noise",
+   "name": "jpeg-chain",
+   "offset": 334792,
+   "steps": [
+    {
+     "radius": 1,
+     "type": "blur"
+    },
+    {
+     "fit": "cover",
+     "h": 12,
+     "type": "size",
+     "w": 30
+    }
+   ],
+   "w": 30
+  },
+  {
+   "extra": "over:layer",
+   "h": 23,
+   "input": "noise",
+   "name": "over-noise-layer",
+   "offset": 336232,
+   "steps": [],
+   "w": 37
+  },
+  {
+   "extra": "over:noise",
+   "h": 23,
+   "input": "layer",
+   "name": "over-layer-noise",
+   "offset": 339636,
+   "steps": [],
+   "w": 37
+  }
+ ],
+ "fused_matrix": true,
+ "inputs": {
+  "layer": {
+   "h": 23,
+   "offset": 13468,
+   "w": 37
+  },
+  "noise": {
+   "h": 23,
+   "offset": 192,
+   "w": 37
+  },
+  "ramp": {
+   "h": 40,
+   "offset": 3596,
+   "w": 48
+  },
+  "speck": {
+   "h": 3,
+   "offset": 13408,
+   "w": 5
+  },
+  "tall": {
+   "h": 41,
+   "offset": 11276,
+   "w": 13
+  },
+  "ties": {
+   "h": 6,
+   "offset": 0,
+   "w": 8
+  }
+ }
+}

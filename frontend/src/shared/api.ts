@@ -1,4 +1,5 @@
-/** Talking to the Forkframe server. */
+/** Talking to the Forkframe server (on the site: Forkframe Cloud). */
+import { CREDENTIALS, SITE, cloudUrl } from './site';
 
 /** The server answers errors with {"error": "..."}. */
 export async function failure(res: Response, fallback: string): Promise<string> {
@@ -11,8 +12,9 @@ export async function failure(res: Response, fallback: string): Promise<string> 
 
 /** POST a file or archive to /api/v1/<endpoint> with a recipe header. */
 export async function request(endpoint: string, recipe: unknown, body: BodyInit, fallback = 'Local render failed') {
-  const res = await fetch('/api/v1/' + endpoint, {
+  const res = await fetch(cloudUrl('/api/v1/' + endpoint), {
     method: 'POST',
+    credentials: CREDENTIALS,
     headers: { 'X-Recipe': JSON.stringify(recipe) },
     body,
   });
@@ -22,8 +24,9 @@ export async function request(endpoint: string, recipe: unknown, body: BodyInit,
 
 /** Calls to the paid workspace (projects, runs). Present only in the cloud edition. */
 export async function workspace<T = Record<string, unknown>>(action: string, body: unknown = {}): Promise<T> {
-  const res = await fetch('/workspace/' + action, {
+  const res = await fetch(cloudUrl('/workspace/' + action), {
     method: 'POST',
+    credentials: CREDENTIALS,
     headers: { 'X-Forkframe': '1', 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
@@ -32,8 +35,8 @@ export async function workspace<T = Record<string, unknown>>(action: string, bod
   return data as T;
 }
 
-/** The server marks the page when workspace features (projects) are installed. */
-export const hasWorkspace = () => document.documentElement.hasAttribute('data-workspace');
+/** The server marks the page when workspace features (projects) are installed; the site has Cloud's. */
+export const hasWorkspace = () => SITE || document.documentElement.hasAttribute('data-workspace');
 
 export function download(blob: Blob, name: string) {
   const a = document.createElement('a');
