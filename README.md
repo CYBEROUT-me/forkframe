@@ -4,7 +4,17 @@ Visual workflows for images, video, audio, PDFs, spreadsheets, documents and fil
 
 This is the Community edition: free and open source under the Apache License 2.0.
 
-Try it without installing anything at [forkframe.app](https://forkframe.app): image, file and branching steps run there inside your browser, and your files are never uploaded. Video, audio, PDF, OCR and office steps need Forkframe on your computer.
+Try it without installing anything at [forkframe.app](https://forkframe.app): image, PDF, file and branching steps run there inside your browser, and those files are never uploaded. Video, audio, OCR and office steps run on [Forkframe Cloud](https://cloud.forkframe.app) when you choose, or on your own machine with the Community edition below.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.webp">
+  <img alt="The Forkframe editor: a sample image flows through Resize and Encode nodes, with a live preview on every node" src="docs/screenshots/editor-light.webp">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.webp">
+  <img alt="The Forkframe home page: a dropped photo with its details, a live preview and the suggested actions" src="docs/screenshots/home-light.webp">
+</picture>
 
 ## Run it with Docker
 
@@ -12,7 +22,7 @@ Try it without installing anything at [forkframe.app](https://forkframe.app): im
 docker run -d --name forkframe -p 127.0.0.1:8080:8080 -v forkframe:/data ghcr.io/cyberout-me/forkframe
 ```
 
-Then open http://127.0.0.1:8080/start. The image has FFmpeg, Tesseract (ten languages), Ghostscript and LibreOffice, for every node. It runs on x86-64 and ARM. Update with `docker pull ghcr.io/cyberout-me/forkframe` and start it again; pin a version such as `ghcr.io/cyberout-me/forkframe:0.1` to choose when to move.
+Then open http://127.0.0.1:8080/start. The image has FFmpeg, Tesseract (ten languages), Ghostscript and LibreOffice, for every node. It runs on x86-64 and ARM. Update with `docker pull ghcr.io/cyberout-me/forkframe` and start it again; pin a version such as `ghcr.io/cyberout-me/forkframe:0.2` to choose when to move.
 
 The Community edition has no sign-in. Keep it on `127.0.0.1` as above, or behind your own access control; do not expose it to a network you do not trust.
 
